@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나의 미래 직업 AR 필터</title>
+<style>
+:root{
+  --bg:#080C26; --panel:rgba(255,255,255,.06); --panel2:rgba(255,255,255,.09); --line:rgba(255,255,255,.12);
+  --teal:#00D1C1; --violet:#7B61FF; --coral:#FF5C7A; --amber:#FFB938; --blue:#35A7FF;
+  --text:#EAF0FF; --muted:#9AA6D1; --accent:#00D1C1;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{font-family:"Pretendard","Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;color:var(--text);background:var(--bg);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.bg{position:fixed;inset:0;z-index:-1;background:
+  radial-gradient(900px 520px at 8% -10%,rgba(123,97,255,.38),transparent 60%),
+  radial-gradient(800px 520px at 100% 0%,rgba(0,209,193,.26),transparent 60%),
+  radial-gradient(700px 520px at 55% 125%,rgba(255,92,122,.20),transparent 60%),var(--bg)}
+.app{max-width:1560px;margin:0 auto;padding:18px 22px 26px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,var(--teal),var(--violet));display:grid;place-items:center;font-size:25px;box-shadow:0 10px 28px rgba(0,209,193,.35)}
+h1{font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+h1 span{background:linear-gradient(90deg,var(--teal),#9d8bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:13px;color:var(--muted);margin-top:3px}
+.privacy{margin-left:auto;font-size:12.5px;color:#bfe9e5;background:rgba(0,209,193,.10);border:1px solid rgba(0,209,193,.28);padding:8px 14px;border-radius:999px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:20px;align-items:start}
+.stage{position:relative;border-radius:24px;overflow:hidden;background:#04061a;border:1px solid var(--line);
+  box-shadow:0 24px 70px rgba(0,0,0,.5),0 0 0 1px rgba(0,209,193,.10) inset;aspect-ratio:16/9;max-height:calc(100vh - 250px);min-height:300px;width:100%;margin:0 auto}
+#cv{width:100%;height:100%;display:block;object-fit:contain;background:#04061a}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:24px;
+  background:radial-gradient(600px 360px at 50% 40%,rgba(123,97,255,.25),transparent 70%),rgba(6,9,32,.90);backdrop-filter:blur(8px);z-index:5;transition:opacity .4s}
+.overlay.hide{opacity:0;pointer-events:none}
+.start-card{text-align:center;max-width:560px}
+.start-ico{font-size:54px;margin-bottom:6px;filter:drop-shadow(0 8px 24px rgba(0,209,193,.5))}
+.start-card h2{font-size:30px;font-weight:800;letter-spacing:-.02em;margin-bottom:8px}
+.start-card p.lead{color:var(--muted);font-size:15px;line-height:1.6;margin-bottom:18px}
+.steps{display:flex;gap:10px;justify-content:center;margin-bottom:20px;flex-wrap:wrap}
+.steps div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:13px;color:#d6defa}
+.steps b{color:var(--teal);margin-right:4px}
+.btn-main{border:0;cursor:pointer;color:#06122a;font-weight:800;font-size:17px;padding:15px 30px;border-radius:16px;
+  background:linear-gradient(135deg,#00E0CF,#7EF0E6);box-shadow:0 12px 32px rgba(0,209,193,.4);transition:transform .15s,box-shadow .15s;font-family:inherit}
+.btn-main:hover{transform:translateY(-2px);box-shadow:0 16px 38px rgba(0,209,193,.5)}
+.btn-main:disabled{opacity:.6;cursor:wait;transform:none}
+.btn-ghost{display:block;margin:14px auto 0;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:13.5px;font-family:inherit}
+.btn-ghost:hover{color:#fff}
+.status{margin-top:14px;min-height:22px;font-size:14px;color:#cfe;}
+.status.err{color:#ffb3c0;line-height:1.6}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:var(--teal);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hint{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(8,12,38,.78);border:1px solid var(--line);padding:9px 18px;border-radius:999px;font-size:14px;font-weight:600;
+  backdrop-filter:blur(6px);opacity:0;transition:opacity .25s;pointer-events:none;z-index:3;white-space:nowrap}
+.hint.show{opacity:1}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
+.flash.go{animation:flash .5s ease-out}
+@keyframes flash{0%{opacity:.85}100%{opacity:0}}
+.toast{position:absolute;left:50%;bottom:78px;transform:translate(-50%,20px);background:rgba(0,209,193,.95);color:#04141a;font-weight:700;padding:10px 18px;border-radius:12px;opacity:0;transition:all .3s;z-index:6;font-size:14px;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.live-badge{position:absolute;left:14px;top:14px;z-index:3;font-size:12px;font-weight:700;padding:6px 11px;border-radius:999px;background:rgba(8,12,38,.7);border:1px solid var(--line);display:none;gap:6px;align-items:center}
+.live-badge.show{display:inline-flex}
+.live-badge i{width:8px;height:8px;border-radius:50%;background:#ff4d6d;box-shadow:0 0 10px #ff4d6d;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:11px 16px;border-radius:14px;font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;font-family:inherit}
+.btn:hover{background:var(--panel2);transform:translateY(-1px)}
+.btn:focus-visible,.card:focus-visible,.chip:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.btn.on{background:rgba(0,209,193,.18);border-color:rgba(0,209,193,.6);color:#bffaf4}
+.btn.primary{background:linear-gradient(135deg,var(--coral),#ff8a5c);border-color:transparent;color:#fff;box-shadow:0 8px 22px rgba(255,92,122,.35)}
+.btn .k{font-size:11px;opacity:.55;border:1px solid currentColor;border-radius:5px;padding:0 5px}
+
+.pipeline{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:8px;align-items:center;margin-top:14px;padding:14px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}
+.pipeline .arrow{color:var(--muted);font-size:18px}
+.step{position:relative;padding:10px 12px 10px 14px;border-radius:13px;background:rgba(255,255,255,.04);border:1px solid var(--line);transition:all .25s;min-width:0}
+.step .dot{position:absolute;right:12px;top:12px;width:9px;height:9px;border-radius:50%;background:#46507f;transition:all .25s}
+.step.on{border-color:rgba(0,209,193,.65);background:rgba(0,209,193,.10)}
+.step.on .dot{background:var(--teal);box-shadow:0 0 12px var(--teal)}
+.step .t{font-size:12px;color:var(--muted);font-weight:600}
+.step .n{font-size:15px;font-weight:800;margin-top:2px}
+.step .v{font-size:12.5px;color:#bfe9e5;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.side{position:sticky;top:14px;display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - 28px);overflow:auto;padding-right:2px}
+.side::-webkit-scrollbar{width:8px}.side::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:8px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px;backdrop-filter:blur(8px)}
+.panel h3{font-size:13px;color:var(--muted);font-weight:700;margin-bottom:10px;letter-spacing:.02em}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.04);color:#d6defa;padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .15s;font-family:inherit}
+.chip:hover{background:var(--panel2)}
+.chip.on{background:var(--cc,#00D1C1);color:#07122a;border-color:transparent}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.card{position:relative;border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:16px;padding:12px 6px 10px;cursor:pointer;text-align:center;color:var(--text);font-family:inherit;transition:transform .15s,background .15s,box-shadow .15s,border-color .15s}
+.card:hover{transform:translateY(-3px);background:var(--panel2)}
+.card .em{font-size:30px;line-height:1.1;display:block;margin-bottom:5px}
+.card .nm{font-size:12.5px;font-weight:700;letter-spacing:-.01em}
+.card::after{content:"";position:absolute;left:10px;top:9px;width:7px;height:7px;border-radius:50%;background:var(--cc)}
+.card.sel{border-color:var(--cc);background:color-mix(in srgb,var(--cc) 20%,transparent);box-shadow:0 0 0 1px var(--cc) inset,0 10px 26px color-mix(in srgb,var(--cc) 35%,transparent)}
+.info{border-left:0}
+.info .top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.info .big{font-size:40px;width:64px;height:64px;border-radius:18px;display:grid;place-items:center;background:color-mix(in srgb,var(--cc) 22%,transparent);border:1px solid color-mix(in srgb,var(--cc) 55%,transparent)}
+.info .jn{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.info .jc{display:inline-block;margin-top:3px;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--cc);color:#07122a}
+.info p{font-size:14px;line-height:1.6;color:#d6defa}
+.box{margin-top:10px;border-radius:14px;padding:11px 13px;font-size:13.5px;line-height:1.55}
+.box b{display:block;font-size:12px;margin-bottom:3px;letter-spacing:.02em}
+.box.ar{background:rgba(123,97,255,.16);border:1px solid rgba(123,97,255,.4)}
+.box.ar b{color:#c4b8ff}
+.box.tip{background:rgba(255,185,56,.12);border:1px solid rgba(255,185,56,.35)}
+.box.tip b{color:var(--amber)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tags span{font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line);color:#cdd6f6}
+.custom{display:none;margin-top:10px;gap:8px;flex-direction:column}
+.custom.show{display:flex}
+.custom label{font-size:12px;color:var(--muted);font-weight:600}
+.custom input{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:#fff;font-size:15px;font-family:inherit}
+.custom input:focus{outline:2px solid var(--teal);outline-offset:1px}
+.foot{font-size:12px;color:var(--muted);text-align:center;margin-top:18px;line-height:1.7}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@media (max-width:1120px){
+  main{grid-template-columns:1fr}
+  .side{position:static;max-height:none}
+  .stage{max-height:none}
+}
+@media (max-width:640px){
+  .cards{grid-template-columns:repeat(3,1fr)}
+  h1{font-size:21px}
+  .pipeline{grid-template-columns:1fr}
+  .pipeline .arrow{display:none}
+}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="app">
+  <header>
+    <div class="logo">🕶️</div>
+    <div>
+      <h1>나의 미래 직업 <span>AR 필터</span></h1>
+      <div class="sub">내 얼굴 위에 미래의 직업을 입혀보세요 · 증강현실 체험</div>
+    </div>
+    <div class="privacy">🔒 카메라 영상은 이 브라우저 안에서만 처리되고, 어디에도 전송·저장되지 않아요</div>
+  </header>
+
+  <main>
+    <section>
+      <div class="stage" id="stage">
+        <canvas id="cv" width="1280" height="720"></canvas>
+        <div class="live-badge" id="liveBadge"><i></i><span id="liveText">LIVE</span></div>
+        <div class="hint" id="hint">🙂 얼굴을 화면 가운데에 맞춰주세요</div>
+        <div class="flash" id="flash"></div>
+        <div class="toast" id="toast"></div>
+
+        <div class="overlay" id="start">
+          <div class="start-card">
+            <div class="start-ico">🕶️✨</div>
+            <h2>나의 미래 직업 AR 필터</h2>
+            <p class="lead">웹캠으로 얼굴을 인식해서 <b>17가지 직업</b> 아이템을<br>내 얼굴 위에 실시간으로 합성해 줘요.</p>
+            <div class="steps">
+              <div><b>1</b>카메라 허용</div>
+              <div><b>2</b>얼굴을 화면 가운데에</div>
+              <div><b>3</b>직업 골라보기</div>
+              <div><b>4</b>입을 벌려보기 😮</div>
+            </div>
+            <button class="btn-main" id="btnStart">📷 카메라 켜고 시작하기</button>
+            <button class="btn-ghost" id="btnDemo">카메라 없이 데모로 먼저 보기</button>
+            <div class="status" id="status"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn primary" id="btnSnap" title="단축키 S">📸 사진 저장 <span class="k">S</span></button>
+        <button class="btn" id="btnRand" title="단축키 R">🎲 랜덤 직업 <span class="k">R</span></button>
+        <button class="btn" id="btnAuto" title="단축키 A">🔄 자동 순환 <span class="k">A</span></button>
+        <button class="btn" id="btnMesh" title="단축키 D">🔬 AR 원리 보기 <span class="k">D</span></button>
+        <button class="btn" id="btnSticker">🖼️ 내 이미지 올리기</button>
+        <input type="file" id="file" accept="image/*" class="sr" tabindex="-1">
+      </div>
+
+      <div class="pipeline" aria-label="AR 3단계 실시간 현황">
+        <div class="step" id="st1"><i class="dot"></i><div class="t">STEP 1</div><div class="n">① 인식</div><div class="v" id="v1">대기 중</div></div>
+        <div class="arrow">→</div>
+        <div class="step" id="st2"><i class="dot"></i><div class="t">STEP 2</div><div class="n">② 정합</div><div class="v" id="v2">대기 중</div></div>
+        <div class="arrow">→</div>
+        <div class="step" id="st3"><i class="dot"></i><div class="t">STEP 3</div><div class="n">③ 출력</div><div class="v" id="v3">대기 중</div></div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="panel">
+        <h3>직업 카테고리</h3>
+        <div class="chips" id="chips"></div>
+        <div class="cards" id="cards"></div>
+      </div>
+      <div class="panel info" id="info"></div>
+      <div class="foot">← → 방향키로 직업 바꾸기 · S 사진 저장 · R 랜덤 · D AR 원리 보기<br>AR 3단계: 인식(얼굴 찾기) → 정합(좌표 맞추기) → 출력(합성해서 보여주기)</div>
+    </aside>
+  </main>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= 기본 유틸 ================= */
+if(!CanvasRenderingContext2D.prototype.roundRect){
+  CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){
+    r=Math.min(Array.isArray(r)?r[0]:r,w/2,h/2);
+    this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();
+  };
+}
+const $=s=>document.querySelector(s);
+const TAU=Math.PI*2;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,k)=>a+(b-a)*k;
+const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+const EMOJI_FONT='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif';
+const UI_FONT='"Pretendard","Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+
+const cv=$('#cv'), c=cv.getContext('2d');
+let W=1280,H=720;
+const video=document.createElement('video');
+video.playsInline=true;video.muted=true;video.setAttribute('playsinline','');
+
+/* 라이브러리 위치 (버전 고정) */
+const MP_VERSION='0.10.14';
+const MP_BUNDLES=[
+  'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+MP_VERSION+'/vision_bundle.mjs',
+  'https://unpkg.com/@mediapipe/tasks-vision@'+MP_VERSION+'/vision_bundle.mjs'
+];
+const MP_WASM=[
+  'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+MP_VERSION+'/wasm',
+  'https://unpkg.com/@mediapipe/tasks-vision@'+MP_VERSION+'/wasm'
+];
+const MODEL_URL='https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+
+/* ================= 그리기 도우미 (얼굴 기준 좌표계) =================
+   얼굴 좌표계: 두 눈 사이 중심이 (0,0), 눈 바깥쪽 끝 사이 거리 = 100, x축=눈높이 방향, y축=아래쪽 */
+function lin(x0,y0,x1,y1,stops){const g=c.createLinearGradient(x0,y0,x1,y1);for(const [o,col] of stops)g.addColorStop(o,col);return g;}
+function rad(x,y,r0,r1,stops){const g=c.createRadialGradient(x,y,r0,x,y,r1);for(const [o,col] of stops)g.addColorStop(o,col);return g;}
+function fp(fn,fill,stroke,lw){
+  c.beginPath();fn();
+  if(fill){c.fillStyle=fill;c.fill();}
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=lw||2;c.lineJoin='round';c.lineCap='round';c.stroke();}
+}
+function ell(x,y,rx,ry,fill,stroke,lw,rot){fp(()=>c.ellipse(x,y,Math.max(.01,rx),Math.max(.01,ry),rot||0,0,TAU),fill,stroke,lw);}
+function circ(x,y,r,fill,stroke,lw){ell(x,y,r,r,fill,stroke,lw);}
+function rr(x,y,w,h,r,fill,stroke,lw){fp(()=>c.roundRect(x,y,w,h,r),fill,stroke,lw);}
+function line(pts,color,lw){c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.strokeStyle=color;c.lineWidth=lw;c.lineCap='round';c.lineJoin='round';c.stroke();}
+function glow(col,b){c.shadowColor=col;c.shadowBlur=b;}
+function noGlow(){c.shadowBlur=0;c.shadowColor='transparent';}
+function emo(ch,x,y,size,rot,alpha){
+  c.save();c.translate(x,y);if(rot)c.rotate(rot);c.globalAlpha=alpha==null?1:alpha;
+  c.font=size+'px '+EMOJI_FONT;c.textAlign='center';c.textBaseline='middle';c.fillText(ch,0,0);c.restore();
+}
+function txt(s,x,y,size,color,opt){
+  opt=opt||{};c.save();c.font=(opt.weight||'800')+' '+size+'px '+(opt.font||UI_FONT);c.textAlign=opt.align||'center';c.textBaseline=opt.base||'middle';
+  if(opt.glow){c.shadowColor=opt.glow;c.shadowBlur=opt.glowBlur||10;}
+  if(opt.stroke){c.lineWidth=opt.strokeW||3;c.strokeStyle=opt.stroke;c.lineJoin='round';c.strokeText(s,x,y);}
+  c.fillStyle=color;c.fillText(s,x,y);c.restore();
+}
+function star(cx,cy,R,r,n,rot){
+  c.moveTo(cx+Math.cos(rot)*R,cy+Math.sin(rot)*R);
+  for(let i=1;i<n*2;i++){const a=rot+i*Math.PI/n,rr_=i%2?r:R;c.lineTo(cx+Math.cos(a)*rr_,cy+Math.sin(a)*rr_);}
+  c.closePath();
+}
+function sparkle(x,y,s,color,alpha){ // 4각 반짝이
+  c.save();c.translate(x,y);c.globalAlpha=alpha==null?1:alpha;c.fillStyle=color;
+  c.beginPath();c.moveTo(0,-s);c.quadraticCurveTo(s*.15,-s*.15,s,0);c.quadraticCurveTo(s*.15,s*.15,0,s);c.quadraticCurveTo(-s*.15,s*.15,-s,0);c.quadraticCurveTo(-s*.15,-s*.15,0,-s);c.fill();c.restore();
+}
+/* 머리 주변을 도는 이모지들 */
+function orbit(list,t,o){
+  o=o||{};const rx=o.rx||150,ry=o.ry||170,cy=o.cy==null?14:o.cy,size=o.size||34,sp=o.speed||.45;
+  list.forEach((ch,i)=>{
+    const a=t*sp+i*TAU/list.length, x=Math.cos(a)*rx, y=cy+Math.sin(a)*ry+Math.sin(t*2.2+i*1.7)*5;
+    const d=(Math.sin(a)+1)/2;
+    emo(ch,x,y,size*(.82+.28*d),Math.sin(t*1.3+i)*.22,.82+.18*d);
+  });
+}
+/* 두 눈 렌즈 위치 */
+const EX=34;
+
+/* ================= 직업 데이터 + 그리기 ================= */
+const CATS=[
+  {id:'med',name:'의료·바이오',emoji:'🩺',color:'#00D1C1'},
+  {id:'space',name:'우주·항공·공학',emoji:'🚀',color:'#8B72FF'},
+  {id:'it',name:'IT·AI',emoji:'💻',color:'#35A7FF'},
+  {id:'art',name:'창의·미디어',emoji:'🎨',color:'#FF5C7A'},
+  {id:'pub',name:'공공·교육',emoji:'🛡️',color:'#FFB938'},
+  {id:'my',name:'나만의 직업',emoji:'✏️',color:'#B6A6FF'}
+];
+const catOf=id=>CATS.find(x=>x.id===id);
+
+const JOBS=[
+/* ---------- 의료·바이오 ---------- */
+{id:'doctor',cat:'med',name:'의사',emoji:'🩺',
+ desc:'환자의 몸 상태를 진단하고 치료하는 의료 전문가예요.',
+ ar:'CT·MRI로 만든 3D 영상을 환자 몸 위에 겹쳐 보며 수술 위치를 안내받는 AR 수술 내비게이션이 연구·활용되고 있어요.',
+ tags:['의학','수술 내비게이션','진단'],tip:'입을 벌리면 하트와 십자가가 쏟아져요 💗',
+ fx:{items:['💗','➕','💙'],vy:-150,sp:70,g:0,size:[26,44]},
+ draw(f,t){const T=f.A.top,CH=f.A.chin;
+  c.lineCap='round';
+  line([[-86,T+36]],'#000',1);
+  c.beginPath();c.moveTo(-86,T+36);c.quadraticCurveTo(0,T-34,86,T+36);c.strokeStyle='#aab7c0';c.lineWidth=8;c.stroke();
+  c.strokeStyle='#dfe7ec';c.lineWidth=3;c.beginPath();c.moveTo(-84,T+34);c.quadraticCurveTo(0,T-32,84,T+34);c.stroke();
+  const mx=-6,my=T+2;
+  glow('rgba(0,0,0,.35)',10);circ(mx,my,26,lin(mx-22,my-22,mx+22,my+22,[[0,'#fff'],[.55,'#cfd8dc'],[1,'#8fa1ac']]),'#78909c',3);noGlow();
+  circ(mx,my,7,'#263238');circ(mx-1,my-1,3,'rgba(255,255,255,.35)');
+  c.save();c.beginPath();c.arc(mx,my,22,Math.PI*1.1,Math.PI*1.6);c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=3;c.stroke();c.restore();
+  /* 수술 마스크 */
+  const mk=()=>{c.moveTo(-72,30);c.quadraticCurveTo(0,14,72,30);c.lineTo(70,92);c.quadraticCurveTo(52,CH+6,0,CH+12);c.quadraticCurveTo(-52,CH+6,-70,92);c.closePath();};
+  glow('rgba(0,0,0,.3)',8);fp(mk,lin(0,30,0,CH+10,[[0,'#d6f2ff'],[1,'#8ed1f2']]),'rgba(255,255,255,.85)',2.5);noGlow();
+  c.strokeStyle='rgba(50,130,185,.38)';c.lineWidth=2.2;
+  for(const k of [.30,.52,.74]){const y=lerp(36,CH+4,k);c.beginPath();c.moveTo(-68+k*6,y);c.quadraticCurveTo(0,y+10,68-k*6,y);c.stroke();}
+  c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=2.5;
+  for(const s of [-1,1]){c.beginPath();c.moveTo(s*71,36);c.quadraticCurveTo(s*(f.A.hw+14),40,s*(f.A.hw+8),10);c.stroke();}
+  /* 청진기 */
+  c.strokeStyle='#27323a';c.lineWidth=7;
+  c.beginPath();c.moveTo(-62,CH+6);c.bezierCurveTo(-74,CH+88,-22,CH+112,0,CH+104);c.moveTo(62,CH+6);c.bezierCurveTo(74,CH+88,22,CH+112,0,CH+104);c.stroke();
+  circ(-62,CH+4,6,'#9fb0ba');circ(62,CH+4,6,'#9fb0ba');
+  circ(0,CH+112,17,lin(-15,CH+96,15,CH+128,[[0,'#f2f6f8'],[1,'#8c9ca6']]),'#52616b',3);circ(0,CH+112,8,'#52616b');
+  orbit(['➕','🩺','💊','🧬'],t,{rx:f.A.hw+70,ry:150});
+ }},
+
+{id:'biomed',cat:'med',name:'의공학자',emoji:'🫀',
+ desc:'공학 기술로 심전도 센서·의료기기 같은 건강 장비를 만드는 사람이에요.',
+ ar:'환자의 심박·혈압 같은 생체 신호를 실시간 그래프로 눈앞에 띄워 주는 스마트 글라스 기술에 활용돼요.',
+ tags:['의료기기','생체신호','센서'],tip:'머리 위 심전도(ECG) 화면이 내 얼굴을 따라다녀요 📈',
+ fx:{items:['💓','📈','⚡'],vy:-130,sp:70,g:0,size:[24,40]},
+ draw(f,t){const T=f.A.top,CH=f.A.chin,HW=f.A.hw;
+  c.strokeStyle='#0b4f4a';c.lineWidth=10;c.lineCap='round';
+  c.beginPath();c.moveTo(-80,-2);c.lineTo(-HW-8,2);c.moveTo(80,-2);c.lineTo(HW+8,2);c.stroke();
+  glow('rgba(0,255,230,.65)',12);rr(-78,-32,156,60,26,'rgba(0,210,196,.20)','#12c6b8',6);noGlow();
+  c.save();c.beginPath();c.roundRect(-78,-32,156,60,26);c.clip();
+  c.fillStyle='rgba(255,255,255,.20)';c.beginPath();c.moveTo(-70,-32);c.lineTo(-26,-32);c.lineTo(-58,28);c.lineTo(-92,28);c.fill();
+  c.restore();
+  for(const s of [-1,1]){const ex=s*66,ey=62;
+    c.strokeStyle='#22b3a6';c.lineWidth=2.6;c.beginPath();c.moveTo(ex,ey+11);c.bezierCurveTo(ex+s*34,ey+62,ex+s*8,CH+28,s*42,CH+76);c.stroke();
+    circ(ex,ey,12,'#fff','#b0bec5',2);circ(ex,ey,4.5,'#78909c');}
+  const hx=-104,hy=T-100,w=208,h=62;
+  c.setLineDash([4,5]);line([[0,hy+h],[0,T-8]],'rgba(0,255,220,.55)',1.6);c.setLineDash([]);
+  glow('rgba(0,255,220,.5)',14);rr(hx,hy,w,h,12,'rgba(3,22,30,.86)','#00e5d0',2);noGlow();
+  c.strokeStyle='rgba(0,229,208,.14)';c.lineWidth=1;
+  for(let i=1;i<8;i++){c.beginPath();c.moveTo(hx+i*w/8,hy+22);c.lineTo(hx+i*w/8,hy+h-6);c.stroke();}
+  for(let i=0;i<3;i++){c.beginPath();c.moveTo(hx+8,hy+26+i*13);c.lineTo(hx+w-8,hy+26+i*13);c.stroke();}
+  const g=(p,mu,s)=>Math.exp(-Math.pow((p-mu)/s,2)/2);
+  c.beginPath();
+  for(let i=0;i<=90;i++){const x=hx+10+i*(w-20)/90;const p=(((i/90)*1.6-t*.9)%1+1)%1;
+    const y=5*g(p,.15,.03)-5*g(p,.265,.012)+30*g(p,.3,.011)-9*g(p,.335,.012)+9*g(p,.56,.05);
+    const yy=hy+h*.66-y;i?c.lineTo(x,yy):c.moveTo(x,yy);}
+  glow('#00ffd5',8);c.strokeStyle='#39ffe0';c.lineWidth=2.4;c.lineJoin='round';c.stroke();noGlow();
+  txt('♥ '+(70+Math.round(Math.sin(t*.8)*4))+' BPM',hx+12,hy+13,12.5,'#7dfff0',{align:'left',font:'Consolas, monospace'});
+  txt('ECG',hx+w-12,hy+13,11,'#7dfff0',{align:'right',font:'Consolas, monospace'});
+  orbit(['🫀','⚕️','📈','🔬'],t,{rx:HW+72,ry:150,cy:20});
+ }},
+
+{id:'pharma',cat:'med',name:'신약 연구원',emoji:'🧪',
+ desc:'질병을 고치는 새로운 약의 재료와 분자 구조를 연구해요.',
+ ar:'분자 구조를 3D로 띄워 약이 몸속 단백질에 어떻게 달라붙는지 눈으로 관찰하는 데 AR이 쓰여요.',
+ tags:['화학','바이오','분자 모델링'],tip:'내 옆에서 돌고 있는 분자 모형을 찾아보세요 🧬',
+ fx:{items:['🫧','🧪','💊'],vy:-120,sp:80,g:0,size:[24,40]},
+ draw(f,t){const T=f.A.top,CH=f.A.chin,HW=f.A.hw;
+  c.strokeStyle='#e8f5e9';c.lineWidth=9;c.lineCap='round';c.beginPath();c.moveTo(-70,-4);c.lineTo(-HW-8,-2);c.moveTo(70,-4);c.lineTo(HW+8,-2);c.stroke();
+  for(const s of [-1,1]){
+    glow('rgba(80,255,140,.5)',10);circ(s*EX,4,35,'rgba(90,240,150,.20)','#f5fff7',6);noGlow();
+    circ(s*EX,4,28,null,'rgba(46,160,90,.55)',2);
+    c.save();c.beginPath();c.arc(s*EX,4,30,Math.PI*1.1,Math.PI*1.5);c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=3.5;c.lineCap='round';c.stroke();c.restore();
+  }
+  rr(-6,-8,12,10,4,'#f5fff7');
+  /* 회전하는 벤젠 고리 홀로그램 */
+  const cx=-(HW+88),cy=T+34,R=34,th=t*.9;
+  glow('rgba(120,255,220,.7)',12);
+  const pts=[];
+  for(let i=0;i<6;i++){const a=i*Math.PI/3;const x3=R*Math.cos(a),z3=R*Math.sin(a);
+    const x=x3*Math.cos(th)+z3*Math.sin(th),z2=-x3*Math.sin(th)+z3*Math.cos(th);
+    pts.push([cx+x,cy+z2*.5+Math.sin(th)*0,z2]);}
+  c.strokeStyle='rgba(140,255,230,.85)';c.lineWidth=3;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.stroke();
+  pts.forEach((p,i)=>{
+    const ox=cx+(p[0]-cx)*1.55,oy=cy+(p[1]-cy)*1.55;
+    c.strokeStyle='rgba(140,255,230,.5)';c.lineWidth=2;c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(ox,oy);c.stroke();
+    circ(ox,oy,5,'rgba(255,255,255,.9)');
+    circ(p[0],p[1],8,i%2?'#ff7a90':'#6df0c8');
+  });
+  noGlow();
+  txt('C₆H₆ 벤젠',cx,cy+R*1.55+26,13,'#b9fff0',{glow:'#00ffcc'});
+  orbit(['🧪','💊','🔬','🧫'],t,{rx:HW+62,ry:150});
+ }},
+
+/* ---------- 우주·항공·공학 ---------- */
+{id:'astro',cat:'space',name:'우주비행사',emoji:'👨‍🚀',
+ desc:'우주선과 우주정거장에서 임무를 수행하는 직업이에요.',
+ ar:'우주에서 수리·점검 작업 순서를 AR 안경으로 안내받는 연구가 이루어지고 있어요.',
+ tags:['항공우주','물리','극한 환경'],tip:'입을 벌리면 별이 우주로 날아가요 ⭐',
+ fx:{items:['⭐','✨','🌟'],vy:-110,sp:90,g:0,size:[24,40]},
+ draw(f,t){const T=f.A.top,CH=f.A.chin,HW=f.A.hw;
+  const cyH=(T+CH)/2+2,ryH=(CH-T)/2+38,rxH=HW+36;
+  fp(()=>c.ellipse(0,cyH,rxH,ryH,0,0,TAU),rad(-30,cyH-50,10,rxH*1.25,[[0,'rgba(190,225,255,.26)'],[1,'rgba(90,130,210,.10)']]));
+  glow('rgba(160,200,255,.55)',16);
+  ell(0,cyH,rxH,ryH,null,lin(-rxH,-ryH,rxH,ryH,[[0,'#ffffff'],[.5,'#cfd8e6'],[1,'#9aa9c0']]),20);noGlow();
+  ell(0,cyH,rxH-11,ryH-11,null,'rgba(20,30,70,.75)',3);
+  ell(0,cyH,rxH+10,ryH+10,null,'rgba(255,255,255,.35)',2);
+  c.save();c.lineCap='round';c.beginPath();c.ellipse(0,cyH,rxH-24,ryH-24,0,Math.PI*1.12,Math.PI*1.42);c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=7;c.stroke();
+  c.beginPath();c.ellipse(0,cyH,rxH-24,ryH-24,0,Math.PI*1.5,Math.PI*1.56);c.lineWidth=7;c.stroke();c.restore();
+  for(const s of [-1,1]){const x=s*(rxH+14);rr(x-11,cyH-26,22,52,8,lin(x-11,0,x+11,0,[[0,'#eef2f7'],[1,'#a9b6c8']]),'#7d8aa0',2);circ(x,cyH-8,4.5,s>0?'#ffd54f':'#ff5252');}
+  const by=cyH+ryH-4;
+  rr(-78,by-8,156,28,10,lin(0,by-8,0,by+20,[[0,'#f3f6fa'],[1,'#a3b1c6']]),'#7d8aa0',2.5);
+  rr(-52,by+2,104,8,4,'#ff7043');
+  orbit(['🚀','🛰️','🪐','⭐'],t,{rx:rxH+58,ry:ryH+34,cy:cyH,size:36});
+  for(let i=0;i<5;i++){const a=t*.8+i*1.3;sparkle(Math.cos(a*1.1+i)*(rxH+30),cyH+Math.sin(a*.9+i*2)*(ryH+10),6+3*Math.sin(t*3+i),'#fff',.5+.5*Math.sin(t*3+i));}
+ }},
+
+{id:'pilot',cat:'space',name:'파일럿',emoji:'✈️',
+ desc:'비행기·헬리콥터를 조종하며 하늘길을 책임지는 직업이에요.',
+ ar:'조종석 앞유리에 속도·고도·항로를 겹쳐 보여주는 HUD(헤드업 디스플레이)가 대표적인 AR 활용이에요.',
+ tags:['항공','HUD','관제'],tip:'왼쪽 위 수평계는 고개를 기울여도 항상 수평을 지켜요 🧭',
+ fx:{items:['☁️','✈️','💨'],vy:-60,sp:110,g:0,size:[26,44]},
+ draw(f,t){const T=f.A.top,CH=f.A.chin,HW=f.A.hw;
+  /* 헤드셋 */
+  c.lineCap='round';
+  c.beginPath();c.ellipse(0,6,HW+14,-T+34,0,Math.PI,TAU);c.strokeStyle='#2a3139';c.lineWidth=11;c.stroke();
+  c.beginPath();c.ellipse(0,6,HW+14,-T+34,0,Math.PI*1.08,Math.PI*1.5);c.strokeStyle='rgba(255,255,255,.22)';c.lineWidth=3;c.stroke();
+  for(const s of [-1,1]){const x=s*(HW+20);rr(x-15,-10,30,56,13,lin(x-15,0,x+15,0,[[0,'#46505b'],[1,'#2a3139']]),'#1b2026',2);rr(x-9,-2,18,40,9,'#394450');}
+  c.strokeStyle='#1d2329';c.lineWidth=4;c.beginPath();c.moveTo(-(HW+22),44);c.bezierCurveTo(-(HW+22),104,-62,112,-26,88);c.stroke();
+  circ(-24,88,8,'#222a31','#aab4be',2);
+  /* 에비에이터 */
+  const lens=(s)=>{const cx=s*EX,cy=2;
+    fp(()=>{c.moveTo(cx-35,cy-21);c.lineTo(cx+35,cy-21);c.bezierCurveTo(cx+42,cy+14,cx+20,cy+38,cx,cy+38);c.bezierCurveTo(cx-20,cy+38,cx-42,cy+14,cx-35,cy-21);c.closePath();},
+       lin(cx,cy-21,cx,cy+38,[[0,'rgba(40,28,14,.92)'],[.6,'rgba(120,86,48,.78)'],[1,'rgba(214,160,96,.55)']]),'#e3b34d',4);
+    c.save();c.globalAlpha=.55;c.fillStyle='#fff';c.beginPath();c.moveTo(cx-26,cy-14);c.lineTo(cx-6,cy-14);c.lineTo(cx-22,cy+10);c.lineTo(cx-34,cy+8);c.closePath();c.fill();c.restore();};
+  lens(-1);lens(1);
+  line([[-8,-16],[8,-16]],'#e3b34d',3);line([[-8,-8],[8,-8]],'#e3b34d',3);
+  line([[-70,-14],[-HW-4,-8]],'#e3b34d',3.5);line([[70,-14],[HW+4,-8]],'#e3b34d',3.5);
+  /* HUD */
+  glow('rgba(0,255,170,.6)',8);
+  const hx=HW+44,hy=T-6;
+  const dash=(x,y,w)=>line([[x,y],[x+w,y]],'rgba(120,255,200,.9)',2);
+  rr(hx-6,hy-8,102,64,6,'rgba(0,30,20,.55)','rgba(120,255,200,.7)',1.6);
+  txt('ALT '+(35000+Math.round(Math.sin(t*.7)*220)).toLocaleString()+'ft',hx+2,hy+8,12,'#8dffcf',{align:'left',font:'Consolas, monospace',weight:'700'});
+  txt('SPD '+(478+Math.round(Math.sin(t*1.1)*5))+'kt',hx+2,hy+26,12,'#8dffcf',{align:'left',font:'Consolas, monospace',weight:'700'});
+  txt('HDG '+String(Math.round(((t*6)%360)+360)%360).padStart(3,'0')+'°',hx+2,hy+44,12,'#8dffcf',{align:'left',font:'Consolas, monospace',weight:'700'});
+  /* 인공 수평계: 화면 기준 수평 유지(얼굴 회전 상쇄) */
+  c.save();c.translate(-(HW+60),T+8);c.rotate(-f.ang+Math.sin(t)*.1);
+  c.beginPath();c.arc(0,0,30,0,TAU);c.clip();
+  c.fillStyle='#3a8be0';c.fillRect(-40,-40,80,40);c.fillStyle='#9a6a3a';c.fillRect(-40,0,80,40);
+  c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(-40,0);c.lineTo(40,0);c.stroke();
+  for(const y of [-14,14]){c.beginPath();c.moveTo(-10,y);c.lineTo(10,y);c.stroke();}
+  c.restore();
+  c.save();c.translate(-(HW+60),T+8);circ(0,0,30,null,'rgba(255,255,255,.9)',3);
+  line([[-16,0],[-6,0],[0,6],[6,0],[16,0]],'#ffd54f',2.5);c.restore();
+  noGlow();
+  orbit(['✈️','☁️','🛩️','🌤️'],t,{rx:HW+88,ry:160,cy:30});
+ }},
+
+{id:'robot',cat:'space',name:'로봇공학자',emoji:'🤖',
+ desc:'스스로 움직이고 판단하는 로봇을 설계하고 만드는 직업이에요.',
+ ar:'로봇이 보는 시야·이동 경로를 현실 화면 위에 겹쳐 보면서 오류를 찾고 고치는 데 AR을 써요.',
+ tags:['기계','전자','제어·센서'],tip:'눈 앞 스캐너가 좌우로 움직이고, 안테나 불빛이 깜빡여요 🔴',
+ fx:{items:['⚡','⚙️','🔩'],vy:-110,sp:100,g:0,size:[24,40]},
+ draw(f,t){const T=f.A.top,CH=f.A.chin,HW=f.A.hw;
+  /* 안테나 */
+  c.strokeStyle='#9fb4c8';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(0,T+4);c.lineTo(0,T-52);c.stroke();
+  const bl=(Math.sin(t*5)+1)/2;glow(bl>.5?'#ff3b5c':'#2de2ff',16);circ(0,T-58,8,bl>.5?'#ff3b5c':'#2de2ff');noGlow();
+  rr(-18,T-2,36,12,4,'#6f8197','#3b4a5a',2);
+  /* 바이저 */
+  glow('rgba(0,229,255,.55)',14);rr(-82,-30,164,58,22,'rgba(5,24,40,.78)','#40d9ff',4.5);noGlow();
+  c.save();c.beginPath();c.roundRect(-82,-30,164,58,22);c.clip();
+  const sx=-82+((t*.6)%1)*164;
+  c.fillStyle=lin(sx-30,0,sx+30,0,[[0,'rgba(0,229,255,0)'],[.5,'rgba(0,229,255,.5)'],[1,'rgba(0,229,255,0)']]);c.fillRect(sx-30,-30,60,58);
+  c.strokeStyle='rgba(0,229,255,.18)';c.lineWidth=1;for(let y=-26;y<28;y+=6){c.beginPath();c.moveTo(-82,y);c.lineTo(82,y);c.stroke();}
+  c.restore();
+  for(const s of [-1,1]){glow('#2de2ff',14);circ(s*EX,0,15,'#0b2a3d','#2de2ff',3);circ(s*EX,0,7,'#aef6ff');noGlow();circ(s*EX-2,-3,2.4,'#fff');}
+  /* 귀 볼트 */
+  for(const s of [-1,1]){const x=s*(HW+6);circ(x,24,16,lin(x-14,10,x+14,38,[[0,'#cfd9e4'],[1,'#7d8da0']]),'#52616f',2.5);
+    c.strokeStyle='#52616f';c.lineWidth=3;c.beginPath();c.moveTo(x-8,24);c.lineTo(x+8,24);c.moveTo(x,16);c.lineTo(x,32);c.stroke();}
+  /* HUD 라벨 */
+  const lx=HW+40,ly=T+4;
+  txt('SCAN '+(60+Math.round((Math.sin(t*.9)+1)*18))+'%',lx,ly,12.5,'#7ff0ff',{align:'left',font:'Consolas, monospace',glow:'#00e5ff'});
+  c.fillStyle='rgba(0,229,255,.25)';c.fillRect(lx,ly+9,70,6);c.fillStyle='#2de2ff';c.fillRect(lx,ly+9,70*((Math.sin(t*.9)+1)/2*.6+.35),6);
+  orbit(['⚙️','🔧','🔩','🦾'],t,{rx:HW+68,ry:150,size:34,speed:.55});
+ }},
+
+/* ---------- IT·AI ---------- */
+{id:'dev',cat:'it',name:'개발자',emoji:'💻',
+ desc:'코드를 작성해서 앱·게임·웹사이트 같은 프로그램을 만드는 직업이에요.',
+ ar:'카메라·센서 데이터를 다루는 코드를 짜서 AR 앱과 웹 AR 서비스를 만드는 일을 해요. 지금 이 필터도 코드로 만들어졌어요!',
+ tags:['프로그래밍','AR 앱','웹 개발'],tip:'입을 벌리면 코드 조각이 튀어나와요 </>',
+ fx:{items:['T:</>','T:{ }','T:01','T:;'],vy:-130,sp:90,g:0,size:[22,34],color:'#58ffa0'},
+ draw(f,t){const T=f.A.top,CH=f.A.chin,HW=f.A.hw;
+  /* 코드 비 */
+  const chars='01{}</>;=()[]#$&';
+  c.save();c.font='700 15px Consolas, monospace';c.textAlign='center';
+  for(let col=0;col<8;col++){
+    const side=col<4?-1:1,x=side*(HW+36+(col%4)*26);
+    for(let j=0;j<8;j++){
+      const y=((t*70+col*53+j*22)%300)-150, a=1-j/8;
+      c.globalAlpha=clamp(a*.9,0,1)*.85;c.fillStyle=j===0?'#d6ffe6':'#35e07a';
+      c.fillText(chars[(col*5+j*3+Math.floor(t*6))%chars.length],x,y-j*0);
+    }
+  }
+  c.restore();
+  /* 비니 */
+  glow('rgba(0,0,0,.35)',10);
+  fp(()=>{c.moveTo(-HW-4,T+28);c.bezierCurveTo(-HW-8,T-46,HW+8,T-46,HW+4,T+28);c.closePath();},lin(0,T-40,0,T+28,[[0,'#5b4bb8'],[1,'#33286b']]));noGlow();
+  rr(-HW-8,T+8,2*HW+16,26,9,lin(0,T+8,0,T+34,[[0,'#2c2352'],[1,'#201a3f']]));
+  c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=2;for(let x=-HW;x<=HW;x+=9){c.beginPath();c.moveTo(x,T+12);c.lineTo(x,T+30);c.stroke();}
+  rr(-24,T+11,48,19,6,'#00D1C1');txt('</>',0,T+20.5,13,'#05202a',{font:'Consolas, monospace'});
+  /* 안경 */
+  for(const s of [-1,1]){const x=s*EX;rr(x-30,-24,60,48,13,'rgba(120,180,255,.14)','#1a1f2e',6);
+    c.save();c.beginPath();c.roundRect(x-30,-24,60,48,13);c.clip();
+    c.font='700 9px Consolas, monospace';c.fillStyle='rgba(120,255,170,.55)';c.textAlign='left';
+    ['const ar = true;','if(face){','  draw()','}'].forEach((l,i)=>c.fillText(l,x-24,-12+i*11+Math.sin(t*2)*0));
+    c.fillStyle='rgba(255,255,255,.15)';c.beginPath();c.moveTo(x-22,-24);c.lineTo(x-4,-24);c.lineTo(x-24,24);c.lineTo(x-30,24);c.fill();c.restore();}
+  line([[-4,-8],[4,-8]],'#1a1f2e',5);line([[-64,-14],[-HW-6,-8]],'#1a1f2e',5);line([[64,-14],[HW+6,-8]],'#1a1f2e',5);
+  orbit(['💻','⌨️','🖱️','☕'],t,{rx:HW+100,ry:160,size:32});
+ }},
+
+{id:'ai',cat:'it',name:'AI 엔지니어',emoji:'🤖',
+ desc:'컴퓨터가 스스로 배우고 판단하도록 인공지능을 만드는 직업이에요.',
+ ar:'AR의 \'눈\' 역할인 얼굴·물체 인식 AI를 만들어요. 지금 내 얼굴을 찾아내는 것도 AI 모델이에요!',
+ tags:['머신러닝','컴퓨터 비전','데이터'],tip:'얼굴 스캔 박스와 신경망 홀로그램이 따라와요 🧠',
+ fx:{items:['T:0','T:1','T:AI','T:10'],vy:-120,sp:90,g:0,size:[22,36],color:'#7df6ff'},
+ draw(f,t){const T=f.A.top,CH=f.A.chin,HW=f.A.hw;
+  const x0=-HW-20,x1=HW+20,y0=T-16,y1=CH+18,L=30;
+  glow('#2de2ff',10);c.strokeStyle='#38e3ff';c.lineWidth=4;c.lineCap='round';c.lineJoin='round';
+  for(const [x,y,sx,sy] of [[x0,y0,1,1],[x1,y0,-1,1],[x0,y1,1,-1],[x1,y1,-1,-1]]){c.beginPath();c.moveTo(x,y+sy*L);c.lineTo(x,y);c.lineTo(x+sx*L,y);c.stroke();}
+  noGlow();
+  const sy=y0+((t*.55)%1)*(y1-y0);
+  c.fillStyle=lin(0,sy-26,0,sy,[[0,'rgba(45,226,255,0)'],[1,'rgba(45,226,255,.28)']]);c.fillRect(x0,sy-26,x1-x0,26);
+  glow('#2de2ff',10);line([[x0,sy],[x1,sy]],'#9af4ff',2);noGlow();
+  /* HUD 안경띠 */
+  rr(-84,-12,168,22,8,'rgba(45,226,255,.12)','rgba(45,226,255,.9)',2.2);
+  for(let i=-7;i<=7;i++){line([[i*11,-12],[i*11,i%2?-7:-3]],'rgba(45,226,255,.9)',1.6);}
+  /* 신경망 */
+  const layers=[3,4,3],cx=0,cy=T-76,pos=[];
+  layers.forEach((n,li)=>{const arr=[];for(let k=0;k<n;k++)arr.push([ (li-1)*52, cy+(k-(n-1)/2)*20 ]);pos.push(arr);});
+  rr(-86,cy-44,172,88,14,'rgba(4,16,38,.55)','rgba(45,226,255,.5)',1.6);
+  for(let li=0;li<2;li++)for(const a of pos[li])for(const b of pos[li+1]){
+    const ph=(t*1.4+a[1]*.07+b[1]*.05)%1;c.strokeStyle='rgba(45,226,255,'+(.15+.35*Math.max(0,Math.sin(ph*TAU)))+')';c.lineWidth=1.3;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();}
+  pos.forEach((arr,li)=>arr.forEach((p,k)=>{const pu=.5+.5*Math.sin(t*3+li*1.3+k);glow('#2de2ff',8*pu);circ(p[0],p[1],5+1.5*pu,li===2?'#ffd54f':'#7df6ff');noGlow();}));
+  line([[0,cy+44],[0,T-14]],'rgba(45,226,255,.5)',1.5);
+  /* 태그 */
+  const conf=(97.4+Math.sin(t*1.7)*1.3).toFixed(1);
+  rr(x1+6,T+16,92,26,8,'rgba(4,16,38,.78)','#2de2ff',1.6);txt('AI '+conf+'%',x1+52,T+29,13,'#9af4ff',{font:'Consolas, monospace'});
+  rr(x0-98,T+16,92,26,8,'rgba(4,16,38,.78)','#2de2ff',1.6);txt('FACE ID',x0-52,T+29,12.5,'#9af4ff',{font:'Consolas, monospace'});
+  /* 478점 느낌의 점 */
+  for(let i=0;i<14;i++){const a=i*2.4+t*.4,r=.55+.4*((i*37)%10)/10;sparkle(Math.cos(a)*HW*r*1.05,18+Math.sin(a)*(CH-T)*.4*r,3.5,'#7df6ff',.5+.4*Math.sin(t*4+i));}
+ }},
+
+{id:'game',cat:'it',name:'게임 개발자',emoji:'🎮',
+ desc:'재미있는 게임의 규칙과 그래픽, 프로그램을 만들어 내는 직업이에요.',
+ ar:'포켓몬 GO처럼 현실 공간을 무대로 하는 AR 게임을 기획하고 개발해요.',
+ tags:['게임 디자인','그래픽','프로그래밍'],tip:'입을 벌리면 별과 점수가 터져요 ⭐ +100',
+ fx:{items:['T:+100','⭐','💥','T:COMBO!','👾'],vy:-140,sp:100,g:0,size:[24,40],color:'#ffe14d'},
+ draw(f,t){const T=f.A.top,CH=f.A.chin,HW=f.A.hw;
+  const hue=(t*90)%360,neon='hsl('+hue+',100%,62%)';
+  /* 헤드셋 */
+  c.lineCap='round';c.beginPath();c.ellipse(0,6,HW+14,-T+32,0,Math.PI,TAU);c.strokeStyle='#1c1f2b';c.lineWidth=12;c.stroke();
+  glow(neon,12);c.beginPath();c.ellipse(0,6,HW+14,-T+32,0,Math.PI*1.15,Math.PI*1.85);c.strokeStyle=neon;c.lineWidth=3;c.stroke();noGlow();
+  for(const s of [-1,1]){const x=s*(HW+22);rr(x-16,-12,32,60,14,lin(x-16,0,x+16,0,[[0,'#2b2f44'],[1,'#14161f']]),'#0b0c12',2);
+    glow(neon,14);circ(x,18,8,neon);noGlow();}
+  c.strokeStyle='#14161f';c.lineWidth=4;c.beginPath();c.moveTo(-(HW+24),48);c.bezierCurveTo(-(HW+24),104,-60,112,-28,90);c.stroke();circ(-26,90,7,'#14161f',neon,2.4);
+  /* 픽셀 선글라스 (Deal with it) */
+  c.fillStyle='#0a0a0f';
+  const px=(x,y,w,h)=>c.fillRect(x,y,w,h);
+  px(-84,-24,168,12);px(-76,-12,68,28);px(8,-12,68,28);px(-68,16,52,12);px(16,16,52,12);
+  c.fillStyle='#fff';px(-68,-6,10,10);px(16,-6,10,10);px(-50,-6,5,5);px(34,-6,5,5);
+  /* 점수 텍스트 */
+  const sc=Math.floor(t*40)*10;
+  txt('SCORE '+String(sc%99999).padStart(5,'0'),-(HW+70),T-6,12.5,'#ffe14d',{font:'Courier New, monospace',stroke:'#000',strokeW:3});
+  const ph=(t*.5)%1;
+  txt('LEVEL UP!',HW+64,T+10-ph*50,14,neon,{font:'Courier New, monospace',stroke:'#000',strokeW:3.5});
+  orbit(['🎮','👾','🕹️','💾'],t,{rx:HW+98,ry:165,size:34,speed:.5});
+ }},
+
+/* ---------- 창의·미디어 ---------- */
+{id:'chef',cat:'art',name:'셰프',emoji:'👨‍🍳',
+ desc:'맛과 멋을 더해 새로운 요리를 만들어내는 요리 전문가예요.',
+ ar:'AR 메뉴판으로 음식을 3D로 미리 보거나, 눈앞에 요리 순서를 띄워 따라 하는 서비스가 쓰여요.',
+ tags:['요리','식품','플레이팅'],tip:'입을 벌리면 불꽃이 활활 🔥',
+ fx:{items:['🔥','💨','🔥'],vy:-120,sp:70,g:0,size:[28,48]},
+ draw(f,t){const T=f.A.top,CH=f.A.chin,HW=f.A.hw;
+  glow('rgba(0,0,0,.3)',12);
+  const puff=(x,y,rx,ry)=>ell(x,y,rx,ry,rad(x-rx*.3,y-ry*.4,2,rx*1.2,[[0,'#ffffff'],[1,'#dfe6ee']]),'rgba(160,175,195,.7)',2);
+  puff(-54,T-34,40,34);puff(54,T-34,40,34);puff(0,T-58,56,46);puff(-28,T-16,40,28);puff(28,T-16,40,28);noGlow();
+  rr(-HW+2,T-8,2*HW-4,36,10,lin(0,T-8,0,T+28,[[0,'#ffffff'],[1,'#e3e9f0']]),'rgba(160,175,195,.8)',2);
+  c.strokeStyle='rgba(160,175,195,.5)';c.lineWidth=2;for(const x of [-34,0,34]){c.beginPath();c.moveTo(x,T-2);c.lineTo(x,T+22);c.stroke();}
+  /* 콧수염 */
+  for(const s of [-1,1]){
+    fp(()=>{c.moveTo(0,56);c.bezierCurveTo(s*14,47,s*42,49,s*56,64);c.bezierCurveTo(s*66,74,s*55,84,s*47,76);c.bezierCurveTo(s*41,69,s*22,68,0,70);c.closePath();},lin(0,50,0,80,[[0,'#5a3820'],[1,'#2e1a0c']]),'#1f1108',2);
+    c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=1.5;c.beginPath();c.moveTo(s*8,58);c.quadraticCurveTo(s*30,56,s*48,66);c.stroke();
+  }
+  /* 스카프 */
+  fp(()=>{c.moveTo(-54,CH+8);c.quadraticCurveTo(0,CH+26,54,CH+8);c.lineTo(8,CH+66);c.quadraticCurveTo(0,CH+72,-8,CH+66);c.closePath();},lin(0,CH,0,CH+70,[[0,'#ff5a4d'],[1,'#c62828']]),'#8e1b1b',2);
+  c.fillStyle='rgba(255,255,255,.85)';for(const [x,y] of [[-30,CH+22],[-10,CH+34],[12,CH+26],[28,CH+20],[0,CH+50]])circ(x,y,3.2,'rgba(255,255,255,.85)');
+  orbit(['🍳','🔪','🍕','🌶️'],t,{rx:HW+90,ry:160});
+ }},
+
+{id:'fashion',cat:'art',name:'패션디자이너',emoji:'👗',
+ desc:'옷·가방·신발 같은 패션 제품을 스케치하고 디자인하는 직업이에요.',
+ ar:'가상 피팅(AR 착용)으로 옷을 입은 내 모습을 미리 보고, 디자인을 바로 확인할 수 있어요.',
+ tags:['디자인','트렌드','가상 피팅'],tip:'목에 두른 줄자와 베레모가 멋스러워요 ✂️',
+ fx:{items:['✨','💖','👗'],vy:-120,sp:80,g:0,size:[24,42]},
+ draw(f,t){const T=f.A.top,CH=f.A.chin,HW=f.A.hw;
+  c.save();c.translate(-14,T-4);c.rotate(-.2);
+  glow('rgba(0,0,0,.3)',10);
+  ell(0,0,98,40,lin(-98,-40,98,40,[[0,'#ff9ac2'],[1,'#e0457f']]),'#c2185b',2.5);noGlow();
+  ell(6,22,86,14,'#d6336f',null,0,.02);
+  ell(-24,-14,40,12,'rgba(255,255,255,.28)',null,0,-.25);
+  rr(-4,-48,9,16,4,'#b0124f');
+  c.restore();
+  for(const s of [-1,1]){const x=s*EX;circ(x,2,29,'rgba(255,170,210,.22)','#d9a92c',3.4);
+    c.save();c.beginPath();c.arc(x,2,25,Math.PI*1.1,Math.PI*1.5);c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=3;c.stroke();c.restore();}
+  c.strokeStyle='#d9a92c';c.lineWidth=3;c.beginPath();c.moveTo(-6,-4);c.quadraticCurveTo(0,-9,6,-4);c.stroke();
+  line([[-62,-6],[-HW-6,-2]],'#d9a92c',3);line([[62,-6],[HW+6,-2]],'#d9a92c',3);
+  /* 줄자 */
+  const P0=[-92,CH-8],P1=[0,CH+74],P2=[92,CH-8];
+  c.beginPath();c.moveTo(P0[0],P0[1]);c.quadraticCurveTo(P1[0],P1[1],P2[0],P2[1]);c.strokeStyle='#e0b800';c.lineWidth=17;c.lineCap='butt';c.stroke();
+  c.strokeStyle='#ffe566';c.lineWidth=13;c.stroke();
+  for(let i=1;i<20;i++){const u=i/20,x=(1-u)*(1-u)*P0[0]+2*(1-u)*u*P1[0]+u*u*P2[0],y=(1-u)*(1-u)*P0[1]+2*(1-u)*u*P1[1]+u*u*P2[1];
+    const dx=2*(1-u)*(P1[0]-P0[0])+2*u*(P2[0]-P1[0]),dy=2*(1-u)*(P1[1]-P0[1])+2*u*(P2[1]-P1[1]);const l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l;
+    const len=i%5===0?8:4.5;c.strokeStyle='#5d4b00';c.lineWidth=1.3;c.beginPath();c.moveTo(x-nx*6.5,y-ny*6.5);c.lineTo(x-nx*(6.5-len),y-ny*(6.5-len));c.stroke();}
+  orbit(['👗','✂️','🧵','👠','✨'],t,{rx:HW+88,ry:160,size:32});
+ }},
+
+{id:'director',cat:'art',name:'영화감독',emoji:'🎬',
+ desc:'영화·드라마의 이야기와 장면을 상상하고 촬영을 이끄는 직업이에요.',
+ ar:'가상 프로덕션에서 촬영 현장에 CG 배경을 미리 겹쳐 보며 장면을 연출해요.',
+ tags:['영상','연출','가상 프로덕션'],tip:'입을 벌려 "ACTION!"을 외쳐보세요 🎬',
+ fx:{items:['T:ACTION!','🎬','📣'],vy:-100,sp:100,g:0,size:[26,38],color:'#ffffff'},
+ draw(f,t){const T=f.A.top,CH=f.A.chin,HW=f.A.hw;
+  /* 촬영 프레임 */
+  const x0=-HW-46,x1=HW+46,y0=T-52,y1=CH+50,L=34;
+  c.strokeStyle='rgba(255,255,255,.22)';c.lineWidth=1.2;
+  for(let i=1;i<3;i++){c.beginPath();c.moveTo(x0+i*(x1-x0)/3,y0);c.lineTo(x0+i*(x1-x0)/3,y1);c.moveTo(x0,y0+i*(y1-y0)/3);c.lineTo(x1,y0+i*(y1-y0)/3);c.stroke();}
+  c.strokeStyle='#fff';c.lineWidth=4;c.lineCap='round';c.lineJoin='round';
+  for(const [x,y,sx,sy] of [[x0,y0,1,1],[x1,y0,-1,1],[x0,y1,1,-1],[x1,y1,-1,-1]]){c.beginPath();c.moveTo(x,y+sy*L);c.lineTo(x,y);c.lineTo(x+sx*L,y);c.stroke();}
+  const on=Math.sin(t*4)>0;
+  circ(x0+16,y0+22,6,on?'#ff2d4d':'rgba(255,45,77,.25)');
+  txt('REC',x0+30,y0+22,13,'#fff',{align:'left',font:'Consolas, monospace'});
+  const fr=Math.floor(t*24);txt('00:00:'+String(Math.floor(fr/24)%60).padStart(2,'0')+':'+String(fr%24).padStart(2,'0'),x1-12,y0+22,12,'#fff',{align:'right',font:'Consolas, monospace'});
+  txt('16:9 · 24fps',x1-12,y1-18,11.5,'rgba(255,255,255,.8)',{align:'right',font:'Consolas, monospace'});
+  /* 캡 */
+  glow('rgba(0,0,0,.4)',10);
+  fp(()=>{c.moveTo(-HW-4,T+26);c.bezierCurveTo(-HW-10,T-48,HW+10,T-48,HW+4,T+26);c.closePath();},lin(0,T-40,0,T+26,[[0,'#4c4f5c'],[1,'#25262e']]));noGlow();
+  c.strokeStyle='rgba(255,255,255,.13)';c.lineWidth=2;c.beginPath();c.moveTo(0,T-36);c.quadraticCurveTo(-26,T-8,-34,T+24);c.moveTo(0,T-36);c.quadraticCurveTo(26,T-8,34,T+24);c.stroke();
+  circ(0,T-36,5,'#1b1c22');
+  fp(()=>{c.moveTo(-HW-2,T+20);c.quadraticCurveTo(0,T+58,HW+2,T+20);c.quadraticCurveTo(0,T+32,-HW-2,T+20);},lin(0,T+20,0,T+52,[[0,'#2a2b33'],[1,'#101116']]),'#0b0b0f',2);
+  orbit(['🎬','🎥','📣','🍿'],t,{rx:x1+48,ry:y1+22,cy:(y0+y1)/2-30,size:32});
+ }},
+
+{id:'creator',cat:'art',name:'크리에이터',emoji:'📱',
+ desc:'영상·사진·글로 나만의 콘텐츠를 만들어 사람들과 소통하는 직업이에요.',
+ ar:'인스타그램·틱톡 같은 SNS의 AR 필터와 이펙트를 직접 만들어 콘텐츠를 더 특별하게 만들어요.',
+ tags:['영상 편집','SNS','기획'],tip:'구독자 수가 쑥쑥 올라가고 좋아요가 둥둥 떠올라요 ❤️',
+ fx:{items:['❤️','👍','🔥','💬'],vy:-150,sp:90,g:0,size:[26,44]},
+ draw(f,t){const T=f.A.top,CH=f.A.chin,HW=f.A.hw;
+  /* 링라이트 */
+  const R=HW+78,cy=16;
+  c.save();glow('rgba(255,255,255,.9)',26);ell(0,cy,R,R+22,null,'rgba(255,255,255,.95)',13);noGlow();
+  ell(0,cy,R,R+22,null,'rgba(255,240,210,.55)',6);
+  ell(0,cy,R-8,R+14,null,'rgba(255,255,255,.25)',2);c.restore();
+  /* 헤드폰 */
+  c.lineCap='round';c.beginPath();c.ellipse(0,6,HW+12,-T+30,0,Math.PI,TAU);c.strokeStyle='#f5f5f8';c.lineWidth=11;c.stroke();
+  c.beginPath();c.ellipse(0,6,HW+12,-T+30,0,Math.PI*1.1,Math.PI*1.55);c.strokeStyle='rgba(0,0,0,.12)';c.lineWidth=3;c.stroke();
+  for(const s of [-1,1]){const x=s*(HW+20);rr(x-16,-10,32,58,14,lin(x-16,0,x+16,0,[[0,'#ff6b81'],[1,'#d62f4a']]),'#a81e36',2);rr(x-9,-2,18,42,9,'#ff98a8');}
+  /* 재생 버튼 + 구독자 */
+  const bx=-48,by=T-96;
+  glow('rgba(255,0,60,.5)',14);rr(bx,by,96,56,16,lin(0,by,0,by+56,[[0,'#ff4b5c'],[1,'#e60023']]));noGlow();
+  fp(()=>{c.moveTo(-10,by+14);c.lineTo(-10,by+42);c.lineTo(16,by+28);c.closePath();},'#fff');
+  const subs=12000+Math.floor(t*47);
+  rr(-70,by+62,140,24,12,'rgba(8,12,38,.78)','rgba(255,255,255,.4)',1.5);
+  txt('구독자 '+subs.toLocaleString(),0,by+74,13,'#fff');
+  /* 떠오르는 반응 */
+  const em=['❤️','👍','🔥','💬','⭐','😍'];
+  for(let i=0;i<7;i++){const ph=(t*.32+i/7)%1,x=Math.sin(i*2.7)*(HW+60)*(i%2?1:-1)*.9,y=70-ph*260;
+    emo(em[i%em.length],x,y,26+ (i%3)*5,Math.sin(t*2+i)*.2,Math.min(1,(1-ph)*1.6));}
+ }},
+
+{id:'idol',cat:'art',name:'아이돌·가수',emoji:'🎤',
+ desc:'노래와 춤, 무대 퍼포먼스로 사람들에게 감동을 주는 직업이에요.',
+ ar:'가상 공간에서 열리는 AR 콘서트나 가상 팬미팅으로 팬들과 만나는 무대가 늘고 있어요.',
+ tags:['보컬','퍼포먼스','엔터테인먼트'],tip:'입을 벌려 노래해 보세요! 음표가 날아가요 🎵',
+ fx:{items:['🎵','🎶','💖','⭐'],vy:-140,sp:100,g:0,size:[28,46]},
+ draw(f,t){const T=f.A.top,CH=f.A.chin,HW=f.A.hw;
+  /* 무대 조명 */
+  c.save();c.globalCompositeOperation='lighter';
+  const beam=(x,col,sw)=>{const a=Math.sin(t*1.4+sw)*30;fp(()=>{c.moveTo(x,T-120);c.lineTo(x+a-70,CH+120);c.lineTo(x+a+70,CH+120);c.closePath();},lin(x,T-120,x,CH+120,[[0,col+'.45)'],[1,col+'0)']]));};
+  beam(-HW-60,'rgba(255,60,170,',0);beam(HW+60,'rgba(60,200,255,',2);c.restore();
+  /* 별 안경 */
+  for(const s of [-1,1]){const x=s*EX;
+    glow('rgba(255,150,230,.7)',10);fp(()=>star(x,2,34,17,5,-Math.PI/2),lin(x-30,-30,x+30,34,[[0,'rgba(255,120,200,.65)'],[1,'rgba(150,110,255,.55)']]),'#fff',4);noGlow();
+    sparkle(x-8,-8,5,'#fff',.9);}
+  line([[-12,-2],[12,-2]],'#fff',4);
+  line([[-66,-4],[-HW-6,0]],'#fff',3.5);line([[66,-4],[HW+6,0]],'#fff',3.5);
+  /* 헤드셋 마이크 */
+  c.lineCap='round';c.beginPath();c.ellipse(0,6,HW+10,-T+22,0,Math.PI*1.04,Math.PI*1.96);c.strokeStyle='#e9e4ff';c.lineWidth=5;c.stroke();
+  rr(HW-4,-2,18,38,8,'#e9e4ff','#8e7dff',2);
+  c.strokeStyle='#e9e4ff';c.lineWidth=4;c.beginPath();c.moveTo(HW+6,34);c.bezierCurveTo(HW+4,92,54,104,28,86);c.stroke();
+  glow('rgba(255,255,255,.6)',8);circ(26,86,9,lin(18,78,34,94,[[0,'#ffffff'],[1,'#9aa'] ]),'#8e7dff',2.5);noGlow();
+  /* 볼터치 스티커 */
+  const heart=(x,y,s,col)=>fp(()=>{c.moveTo(x,y+s*.9);c.bezierCurveTo(x-s*1.5,y-s*.2,x-s*.7,y-s*1.3,x,y-s*.4);c.bezierCurveTo(x+s*.7,y-s*1.3,x+s*1.5,y-s*.2,x,y+s*.9);c.closePath();},col);
+  heart(-60,54,10,'#ff5c9a');fp(()=>star(62,54,10,4.5,5,-Math.PI/2),'#ffe14d');
+  for(let i=0;i<9;i++){const a=i*1.9+t*.6;sparkle(Math.cos(a)*(HW+40+(i%3)*18),12+Math.sin(a*1.2)*(CH-T)*.5,5+4*Math.abs(Math.sin(t*3+i)),i%2?'#fff':'#ffd6f4',.6+.4*Math.sin(t*4+i));}
+  orbit(['🎤','🎵','💖','⭐'],t,{rx:HW+92,ry:170,size:34});
+ }},
+
+/* ---------- 공공·교육 ---------- */
+{id:'fire',cat:'pub',name:'소방관',emoji:'🧑‍🚒',
+ desc:'화재와 사고 현장에서 사람들의 생명과 안전을 지키는 직업이에요.',
+ ar:'연기 속에서도 열화상·건물 도면을 헬멧 시야에 띄워 주는 AR 소방 장비가 연구되고 있어요.',
+ tags:['안전','구조','열화상'],tip:'입을 벌리면 물줄기가 쭉! 💧',
+ fx:{items:['💧','💦','💧'],vx:0,vy:60,sp:90,g:520,size:[22,36],forward:true},
+ draw(f,t){const T=f.A.top,CH=f.A.chin,HW=f.A.hw;
+  /* 그을음 */
+  ell(-50,64,22,9,'rgba(25,20,18,.38)',null,0,.3);ell(46,70,18,7,'rgba(25,20,18,.32)',null,0,-.3);ell(2,48,7,5,'rgba(25,20,18,.3)');
+  glow('rgba(0,0,0,.4)',12);
+  ell(0,T+30,HW+26,15,lin(0,T+16,0,T+46,[[0,'#d32f2f'],[1,'#8e1b1b']]),'#6e1212',2);noGlow();
+  fp(()=>{c.moveTo(-HW-6,T+30);c.bezierCurveTo(-HW-10,T-52,HW+10,T-52,HW+6,T+30);c.closePath();},lin(-HW,T-40,HW,T+30,[[0,'#ff5a4d'],[.55,'#d8261f'],[1,'#a31510']]),'#7a0f0b',2.5);
+  c.strokeStyle='rgba(255,255,255,.2)';c.lineWidth=5;c.beginPath();c.moveTo(-60,T-6);c.quadraticCurveTo(-48,T-36,-14,T-40);c.stroke();
+  c.strokeStyle='#8b100c';c.lineWidth=7;c.beginPath();c.moveTo(0,T-40);c.lineTo(0,T+26);c.stroke();
+  rr(-HW-4,T+22,2*HW+8,10,4,'#ffd54f','#caa023',1.5);
+  fp(()=>{c.moveTo(-26,T-22);c.lineTo(26,T-22);c.lineTo(26,T+6);c.quadraticCurveTo(0,T+32,-26,T+6);c.closePath();},lin(0,T-22,0,T+26,[[0,'#ffe28a'],[1,'#e0a62a']]),'#8d6b00',2.5);
+  emo('🔥',0,T-6,24);
+  orbit(['🔥','🚒','🧯','🚨'],t,{rx:HW+84,ry:160});
+ }},
+
+{id:'police',cat:'pub',name:'경찰관',emoji:'👮',
+ desc:'사회의 질서를 지키고 사건을 해결하며 시민을 보호하는 직업이에요.',
+ ar:'사건 현장을 3D로 스캔한 뒤 증거 위치와 정보를 겹쳐 보여주는 기술이 수사에 활용돼요.',
+ tags:['치안','수사','과학수사'],tip:'입을 벌리면 경광등과 방패가 출동해요 🚨',
+ fx:{items:['🚨','🛡️','🔔'],vy:-130,sp:80,g:0,size:[26,42]},
+ draw(f,t){const T=f.A.top,CH=f.A.chin,HW=f.A.hw;
+  glow('rgba(0,0,0,.4)',12);
+  fp(()=>{c.moveTo(-HW-4,T+16);c.lineTo(-HW-24,T-28);c.quadraticCurveTo(0,T-56,HW+24,T-28);c.lineTo(HW+4,T+16);c.closePath();},lin(0,T-50,0,T+16,[[0,'#2c418a'],[1,'#17235a']]),'#0e1740',2.5);noGlow();
+  ell(0,T-30,HW+24,19,lin(0,T-48,0,T-12,[[0,'#41579f'],[1,'#233676']]),'#0e1740',2.5);
+  c.strokeStyle='rgba(255,255,255,.22)';c.lineWidth=4;c.beginPath();c.ellipse(0,T-30,HW+8,12,0,Math.PI*1.1,Math.PI*1.6);c.stroke();
+  rr(-HW-6,T+2,2*HW+12,20,6,'#0e1740');
+  c.strokeStyle='#ffd54f';c.lineWidth=3;c.beginPath();c.moveTo(-HW-4,T+6);c.quadraticCurveTo(0,T+12,HW+4,T+6);c.stroke();
+  fp(()=>star(0,T-6,22,10,6,-Math.PI/2),lin(0,T-28,0,T+16,[[0,'#ffe58a'],[1,'#d9a21d']]),'#8d6b00',2.5);
+  circ(0,T-6,6,'#1c2a6b','#8d6b00',1.5);
+  fp(()=>{c.moveTo(-HW+6,T+20);c.quadraticCurveTo(0,T+56,HW-6,T+20);c.quadraticCurveTo(0,T+32,-HW+6,T+20);},lin(0,T+20,0,T+52,[[0,'#2a2b33'],[1,'#07070a']]),'#000',2);
+  c.save();c.globalAlpha=.4;c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(-40,T+30);c.quadraticCurveTo(-10,T+38,20,T+31);c.stroke();c.restore();
+  /* 경광등 */
+  const on=Math.sin(t*6)>0;
+  c.save();c.globalCompositeOperation='lighter';
+  const gx=on?-(HW+60):(HW+60);
+  fp(()=>c.arc(gx,T-30,52,0,TAU),rad(gx,T-30,2,52,[[0,on?'rgba(255,50,70,.55)':'rgba(60,120,255,.55)'],[1,'rgba(0,0,0,0)']]));c.restore();
+  orbit(['🚓','🔍','🛡️','🚨'],t,{rx:HW+84,ry:160});
+ }},
+
+{id:'teacher',cat:'pub',name:'교사',emoji:'👩‍🏫',
+ desc:'학생들이 배우고 성장하도록 가르치고 이끌어 주는 직업이에요.',
+ ar:'3D 인체·태양계를 교실 책상 위에 띄우는 AR 교재로 수업이 더 생생해져요.',
+ tags:['교육','소통','에듀테크'],tip:'학사모의 술이 살랑살랑 흔들려요 🎓',
+ fx:{items:['💡','📚','✅','🍎'],vy:-130,sp:80,g:0,size:[26,42]},
+ draw(f,t){const T=f.A.top,CH=f.A.chin,HW=f.A.hw;
+  glow('rgba(0,0,0,.35)',10);
+  fp(()=>{c.moveTo(-HW+2,T+26);c.quadraticCurveTo(0,T-8,HW-2,T+26);c.lineTo(HW-6,T+34);c.quadraticCurveTo(0,T+10,-HW+6,T+34);c.closePath();},lin(0,T-8,0,T+34,[[0,'#2b3170'],[1,'#171b45']]));
+  fp(()=>{c.moveTo(-122,T-6);c.lineTo(0,T-48);c.lineTo(122,T-6);c.lineTo(0,T+26);c.closePath();},lin(-122,T-48,122,T+26,[[0,'#3a4190'],[.5,'#2a2f72'],[1,'#171b45']]),'#0f1233',2.5);noGlow();
+  c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=2;c.beginPath();c.moveTo(-100,T-6);c.lineTo(0,T-40);c.stroke();
+  circ(0,T-11,6,'#ffd54f','#b8860b',1.5);
+  const sw=Math.sin(t*2.6)*6;
+  c.strokeStyle='#ffd54f';c.lineWidth=3.5;c.lineCap='round';c.beginPath();c.moveTo(0,T-11);c.quadraticCurveTo(84,T-2,110,T-6);c.quadraticCurveTo(122+sw*.4,T+14,118+sw,T+40);c.stroke();
+  c.save();c.translate(118+sw,T+40);c.rotate(sw*.012);rr(-5,0,10,22,3,'#ffd54f','#b8860b',1.5);c.strokeStyle='#b8860b';c.lineWidth=1;for(let i=-3;i<=3;i+=2){c.beginPath();c.moveTo(i,8);c.lineTo(i,22);c.stroke();}c.restore();
+  for(const s of [-1,1]){const x=s*EX;circ(x,2,28,'rgba(190,150,110,.12)','#7a4b27',3.4);}
+  c.strokeStyle='#7a4b27';c.lineWidth=3.4;c.beginPath();c.moveTo(-6,-4);c.quadraticCurveTo(0,-9,6,-4);c.stroke();
+  line([[-62,-6],[-HW-6,-2]],'#7a4b27',3);line([[62,-6],[HW+6,-2]],'#7a4b27',3);
+  orbit(['📚','✏️','🍎','🔬'],t,{rx:HW+92,ry:160});
+ }},
+
+/* ---------- 나만의 직업 ---------- */
+{id:'custom',cat:'my',name:'나만의 직업',emoji:'✏️',custom:true,
+ desc:'아직 세상에 없는 직업도 괜찮아요! 이름과 이모지를 직접 정해서 나만의 직업 필터를 만들어 보세요.',
+ ar:'AR 크리에이터는 상상 속 아이템도 얼굴 위에 띄울 수 있어요. 내가 만든 직업이 미래의 새로운 직업이 될지도 몰라요!',
+ tags:['상상력','창업','신직업'],tip:'아래 입력칸에 직업 이름과 이모지를 적어 보세요 ✏️',
+ fx:{items:['✨','⭐','💫'],vy:-120,sp:90,g:0,size:[24,42],useCustom:true},
+ draw(f,t){const T=f.A.top,CH=f.A.chin,HW=f.A.hw;
+  const em=(state.custom.emoji||'🌟').trim();const arr=Array.from(em.replace(/\s+/g,'')).slice(0,6);
+  const e0=arr[0]||'🌟';
+  const hue=(t*60)%360;
+  c.save();glow('hsla('+hue+',100%,70%,.9)',22);
+  ell(0,16,HW+54,(CH-T)/2+44,null,'hsla('+hue+',100%,72%,.8)',6);noGlow();
+  ell(0,16,HW+66,(CH-T)/2+56,null,'hsla('+(hue+80)%360+',100%,72%,.4)',3);c.restore();
+  const bob=Math.sin(t*2.4)*6;
+  glow('rgba(255,255,255,.55)',20);emo(e0,0,T-70+bob,92,Math.sin(t*1.8)*.12);noGlow();
+  const list=arr.length>1?arr:[e0,e0,e0,e0];
+  orbit(list,t,{rx:HW+92,ry:165,size:36});
+
+ }}
+];
+const jobById=id=>JOBS.find(j=>j.id===id);
+
+/* ================= 상태 ================= */
+const state={mode:'idle',job:JOBS[0],mesh:false,auto:false,autoT:0,sticker:null,stickerOn:false,custom:{name:'나만의 직업',emoji:'🌟'},
+  faces:[],prev:[],lm:null,du:null,FL:null,fps:0,lastFrame:performance.now(),lastVideoT:-1,noFaceSince:performance.now(),filterCat:'all'};
+let landmarker=null;
+const particles=[];
+
+/* ================= UI 구성 ================= */
+const chipsEl=$('#chips'),cardsEl=$('#cards'),infoEl=$('#info');
+function buildChips(){
+  chipsEl.innerHTML='';
+  const all=document.createElement('button');all.className='chip on';all.textContent='전체';all.style.setProperty('--cc','#00D1C1');all.dataset.cat='all';chipsEl.appendChild(all);
+  CATS.filter(x=>x.id!=='my').forEach(ct=>{const b=document.createElement('button');b.className='chip';b.textContent=ct.emoji+' '+ct.name;b.style.setProperty('--cc',ct.color);b.dataset.cat=ct.id;chipsEl.appendChild(b);});
+  chipsEl.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;state.filterCat=b.dataset.cat;[...chipsEl.children].forEach(x=>x.classList.toggle('on',x===b));buildCards();});
+}
+function buildCards(){
+  cardsEl.innerHTML='';
+  JOBS.filter(j=>state.filterCat==='all'||j.cat===state.filterCat||j.cat==='my'&&state.filterCat==='all').forEach(j=>{
+    const ct=catOf(j.cat);const b=document.createElement('button');b.className='card'+(j===state.job?' sel':'');b.style.setProperty('--cc',ct.color);b.dataset.id=j.id;
+    b.innerHTML='<span class="em">'+j.emoji+'</span><span class="nm">'+j.name+'</span>';b.setAttribute('aria-label',j.name+' 필터 선택');
+    b.addEventListener('click',()=>selectJob(j.id));cardsEl.appendChild(b);
+  });
+}
+function renderInfo(){
+  const j=state.job,ct=catOf(j.cat);infoEl.style.setProperty('--cc',ct.color);
+  infoEl.innerHTML=
+    '<div class="top"><div class="big">'+j.emoji+'</div><div><div class="jn">'+j.name+'</div><span class="jc">'+ct.name+'</span></div></div>'+
+    '<p>'+j.desc+'</p>'+
+    '<div class="box ar"><b>🕶️ 이 직업에서 AR은 이렇게 쓰여요</b>'+j.ar+'</div>'+
+    '<div class="box tip"><b>🎯 체험 미션</b>'+j.tip+'</div>'+
+    '<div class="tags">'+j.tags.map(x=>'<span>#'+x+'</span>').join('')+'</div>'+
+    (j.custom?'<div class="custom show"><label for="cName">직업 이름</label><input id="cName" maxlength="14" value="'+state.custom.name.replace(/"/g,'&quot;')+'"><label for="cEmoji">이모지 (여러 개 가능, 예: 🧑‍🚀🌍🚀)</label><input id="cEmoji" maxlength="24" value="'+state.custom.emoji+'"></div>':'');
+  if(j.custom){
+    $('#cName').addEventListener('input',e=>{state.custom.name=e.target.value;});
+    $('#cEmoji').addEventListener('input',e=>{state.custom.emoji=e.target.value;});
+  }
+}
+function selectJob(id,silent){
+  const j=jobById(id);if(!j)return;state.job=j;
+  [...cardsEl.children].forEach(b=>b.classList.toggle('sel',b.dataset.id===id));
+  renderInfo();
+  if(!silent)burst();
+}
+function burst(){
+  const f=state.faces[0];if(!f)return;const ct=catOf(state.job.cat);
+  for(let i=0;i<30;i++){const a=Math.random()*TAU,sp=140+Math.random()*260;
+    particles.push({x:f.C.x,y:f.C.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,g:80,life:1,dec:.9+Math.random()*.7,kind:'spark',color:ct.color,size:7+Math.random()*9});}
+}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),1800);}
+
+/* ================= 얼굴 계산 (인식 → 정합) ================= */
+function buildFace(lm,prev){
+  const P=i=>({x:(1-lm[i].x)*W,y:lm[i].y*H});
+  const e1=mid(P(33),P(133)),e2=mid(P(263),P(362));
+  let Lp=e1,Rp=e2;if(Lp.x>Rp.x){const tmp=Lp;Lp=Rp;Rp=tmp;}
+  const o1=P(33),o2=P(263);
+  let d=Math.hypot(o1.x-o2.x,o1.y-o2.y),ang=Math.atan2(Rp.y-Lp.y,Rp.x-Lp.x),C=mid(Lp,Rp);
+  const mw=Math.hypot(P(61).x-P(291).x,P(61).y-P(291).y)||1;
+  let mo=clamp((Math.hypot(P(13).x-P(14).x,P(13).y-P(14).y)/mw-.04)/.5,0,1);
+  if(prev){
+    const k=.55;C={x:lerp(prev.C.x,C.x,k),y:lerp(prev.C.y,C.y,k)};d=lerp(prev.d,d,k);
+    let da=ang-prev.ang;while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;ang=prev.ang+da*k;mo=lerp(prev.mo,mo,.5);
+  }
+  const s=d/100,cs=Math.cos(ang),sn=Math.sin(ang);
+  const loc=p=>{const dx=p.x-C.x,dy=p.y-C.y;return{x:(dx*cs+dy*sn)/s,y:(-dx*sn+dy*cs)/s};};
+  const top=loc(P(10)),chin=loc(P(152)),cl=loc(P(234)),cr=loc(P(454)),nose=loc(P(1));
+  const hw=clamp(Math.abs(cr.x-cl.x)/2,62,100);
+  const A={top:clamp(top.y,-125,-65),chin:clamp(chin.y,105,160),hw,yaw:clamp((nose.x-(cl.x+cr.x)/2)/hw,-1,1)};
+  const mp=mid(P(13),P(14));
+  return {C,ang,d,s,mo,A,mouthPt:mp,P,n:lm.length};
+}
+function withFace(f,fn){c.save();c.translate(f.C.x,f.C.y);c.rotate(f.ang);c.scale(f.s,f.s);fn();c.restore();}
+
+/* ================= 데모(카메라 없이) 용 가짜 얼굴 ================= */
+function mockLandmarks(t){
+  const s=H*.0023,ang=Math.sin(t*.9)*.2,cx=W*.5+Math.sin(t*.7)*70,cy=H*.46+Math.cos(t*.55)*14;
+  const mo=Math.max(0,Math.sin(t*1.3))*.9;
+  const cs=Math.cos(ang),sn=Math.sin(ang);
+  const L={33:[-50,0],133:[-18,0],263:[50,0],362:[18,0],10:[0,-90],152:[0,126],234:[-80,12],454:[80,12],1:[0,50],13:[0,76],14:[0,76+mo*30],61:[-28,78],291:[28,78]};
+  const lm=[];
+  for(const k in L){const [x,y]=L[k];const sx=cx+(x*cs-y*sn)*s,sy=cy+(x*sn+y*cs)*s;lm[k]={x:1-sx/W,y:sy/H,z:0};}
+  return lm;
+}
+function drawMockScene(t,f){
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#27305f');g.addColorStop(1,'#0f1431');c.fillStyle=g;c.fillRect(0,0,W,H);
+  for(let i=0;i<7;i++){const x=(i*.17+.07)*W,y=H*(.22+.4*((i*37)%10)/10);c.fillStyle='rgba('+(i%2?'0,209,193':'123,97,255')+',.10)';c.beginPath();c.arc(x,y,60+i*9,0,TAU);c.fill();}
+  withFace(f,()=>{
+    c.fillStyle='#3a4580';c.beginPath();c.ellipse(0,350,230,130,0,0,TAU);c.fill();
+    c.fillStyle='#e8b896';c.fillRect(-30,100,60,120);
+    ell(0,22,84,116,lin(0,-90,0,140,[[0,'#f6d4b8'],[1,'#e8b896']]));
+    ell(0,-78,92,60,'#3a2a22');c.save();c.beginPath();c.rect(-100,-140,200,66);c.clip();c.restore();
+    ell(0,-62,70,26,'#f6d4b8');
+    for(const s2 of [-1,1]){ell(s2*34,0,17,10,'#fff');circ(s2*34,0,7,'#3b2a20');circ(s2*34-2,-2,2,'#fff');
+      line([[s2*18,-22],[s2*34,-28],[s2*52,-21]],'#3a2a22',4);}
+    c.strokeStyle='#d99d7d';c.lineWidth=3;c.beginPath();c.moveTo(0,10);c.quadraticCurveTo(10,40,0,50);c.stroke();
+    const mo=Math.max(0,f.mo);ell(0,78+mo*13,22,5+mo*17,'#7a2e3a','#c5655c',2);
+    ell(-62,45,12,7,'rgba(255,120,120,.25)');ell(62,45,12,7,'rgba(255,120,120,.25)');
+    ell(-85,24,12,20,'#eab08e');ell(85,24,12,20,'#eab08e');
+  });
+}
+
+/* ================= 파티클 ================= */
+function spawnFx(f,dt){
+  const j=state.job,fx=j.fx;if(!fx||f.mo<.3)return;
+  f._acc=(f._acc||0)+dt;
+  while(f._acc>.07){f._acc-=.07;
+    let item=fx.items[Math.floor(Math.random()*fx.items.length)];
+    if(fx.useCustom){const arr=Array.from((state.custom.emoji||'🌟').replace(/\s+/g,''));if(arr.length)item=arr[Math.floor(Math.random()*arr.length)];}
+    const sz=(fx.size[0]+Math.random()*(fx.size[1]-fx.size[0]))*Math.max(.8,Math.min(1.6,f.s*.75));
+    const sp=fx.sp||80;
+    const cs=Math.cos(f.ang),sn=Math.sin(f.ang);
+    let vx=(Math.random()-.5)*sp*2,vy=fx.vy*(.7+Math.random()*.6);
+    if(fx.forward){vx=(Math.random()-.5)*sp;vy=40+Math.random()*60;}
+    particles.push({x:f.mouthPt.x,y:f.mouthPt.y,vx:vx*cs-vy*sn*0,vy:vy,g:fx.g||0,life:1,dec:.55+Math.random()*.4,kind:item.startsWith('T:')?'text':'emoji',txt:item.replace(/^T:/,''),color:fx.color||'#fff',size:sz,rot:(Math.random()-.5)*.8});
+  }
+}
+function updateDrawParticles(dt){
+  for(let i=particles.length-1;i>=0;i--){
+    const p=particles[i];p.life-=p.dec*dt;if(p.life<=0){particles.splice(i,1);continue;}
+    p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+    const a=clamp(p.life*1.6,0,1);
+    if(p.kind==='emoji')emo(p.txt,p.x,p.y,p.size,p.rot,a);
+    else if(p.kind==='text'){c.save();c.globalAlpha=a;txt(p.txt,p.x,p.y,p.size,p.color,{stroke:'rgba(0,0,0,.7)',strokeW:4,glow:p.color,glowBlur:8,font:'Consolas, "Courier New", monospace'});c.restore();}
+    else{c.save();c.globalAlpha=a;sparkle(p.x,p.y,p.size*(.5+p.life*.7),p.color);c.restore();}
+  }
+  if(particles.length>400)particles.splice(0,particles.length-400);
+}
+
+/* ================= AR 원리 보기 오버레이 ================= */
+function drawPrinciple(f,lm){
+  if(state.du&&state.FL&&lm){
+    const m=lm.map(p=>({x:1-p.x,y:p.y,z:p.z}));
+    try{
+      state.du.drawConnectors(m,state.FL.FACE_LANDMARKS_TESSELATION,{color:'rgba(0,255,230,.20)',lineWidth:.7});
+      state.du.drawConnectors(m,state.FL.FACE_LANDMARKS_CONTOURS,{color:'rgba(0,255,230,.85)',lineWidth:1.6});
+    }catch(e){}
+  }
+  [10,152,234,454,33,263,1,13,14,61,291].forEach(i=>{if(f.P(i)){const p=f.P(i);circ(p.x,p.y,4,'#ffd54f','#000',1.5);}});
+  withFace(f,()=>{
+    glow('rgba(255,92,122,.8)',6);line([[-130,0],[130,0]],'#ff5c7a',2);line([[0,-130],[0,150]],'#35a7ff',2);noGlow();
+    c.fillStyle='#ff5c7a';fp(()=>{c.moveTo(130,0);c.lineTo(118,-6);c.lineTo(118,6);c.closePath();},'#ff5c7a');
+    fp(()=>{c.moveTo(0,150);c.lineTo(-6,138);c.lineTo(6,138);c.closePath();},'#35a7ff');
+    txt('x',140,0,16,'#ff9db0');txt('y',0,164,16,'#8fcbff');
+    circ(0,0,6,'#fff','#000',2);
+    c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=2;c.setLineDash([5,5]);c.beginPath();c.moveTo(-50,0);c.lineTo(50,0);c.stroke();c.setLineDash([]);
+    line([[-50,-14],[-50,14]],'#fff',2);line([[50,-14],[50,14]],'#fff',2);
+    txt('눈 사이 거리 = 100칸',0,-24,13,'#fff',{stroke:'rgba(0,0,0,.65)',strokeW:3});
+  });
+  const deg=(f.ang*180/Math.PI).toFixed(1);
+  const lbl=['회전 '+deg+'°','크기 ×'+(f.s).toFixed(2),'입 열림 '+Math.round(f.mo*100)+'%'];
+  c.save();c.font='700 15px '+UI_FONT;const bx=f.C.x+f.d*1.55,by=f.C.y-f.d*1.1;
+  const w=170,h=lbl.length*24+16;let x=bx,y=by;if(x+w>W-10)x=f.C.x-f.d*1.55-w;if(y<10)y=10;
+  rr(x,y,w,h,12,'rgba(6,10,32,.82)','rgba(0,209,193,.7)',1.5);
+  lbl.forEach((s,i)=>txt(s,x+14,y+20+i*24,15,'#bffaf4',{align:'left',weight:'700'}));
+  c.restore();
+}
+
+/* ================= 메인 그리기 ================= */
+function drawStickerLayer(f,t){
+  if(!state.sticker||!state.stickerOn)return;
+  withFace(f,()=>{const T=f.A.top;const img=state.sticker;const h=120,w=h*(img.width/img.height);const bob=Math.sin(t*2)*5;
+    glow('rgba(255,255,255,.5)',14);c.drawImage(img,-w/2,T-60-h+bob,w,h);noGlow();});
+}
+function drawNameplate(){
+  const j=state.job,ct=catOf(j.cat);
+  const label=j.custom?(state.custom.name||'나만의 직업'):j.name;
+  c.save();c.font='800 '+Math.round(H*.036)+'px '+UI_FONT;
+  const fs=Math.round(H*.036),tw=c.measureText(label).width,pw=tw+fs*4.4,ph=fs*1.9,x=W/2-pw/2,y=H-ph-H*.035;
+  c.shadowColor='rgba(0,0,0,.4)';c.shadowBlur=18;
+  c.fillStyle='rgba(8,12,38,.78)';c.beginPath();c.roundRect(x,y,pw,ph,ph/2);c.fill();c.shadowBlur=0;
+  c.strokeStyle=ct.color;c.lineWidth=3;c.stroke();
+  c.font=fs+'px '+EMOJI_FONT;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(j.emoji,x+fs*1.15,y+ph/2+2);
+  c.font='800 '+fs+'px '+UI_FONT;c.textAlign='left';c.fillText(label,x+fs*2.0,y+ph/2+1);
+  c.font='700 '+Math.round(fs*.42)+'px '+UI_FONT;c.textAlign='right';c.fillStyle=ct.color;c.fillText('AR',x+pw-fs*.9,y+ph/2+1);
+  c.restore();
+}
+function drawGuide(t){
+  const cx=W/2,cy=H*.47,rx=H*.26,ry=H*.36;
+  c.save();c.setLineDash([14,12]);c.lineDashOffset=-t*30;c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=3;c.beginPath();c.ellipse(cx,cy,rx,ry,0,0,TAU);c.stroke();c.restore();
+}
+
+function resizeCanvas(w,h){
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;W=w;H=h;$('#stage').style.aspectRatio=w+'/'+h;}
+}
+
+let tStart=performance.now();
+let lastUi=0;
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt=Math.min(.1,(now-state.lastFrame)/1000);state.lastFrame=now;
+  state.fps=lerp(state.fps,1/Math.max(dt,.001),.08);
+  const t=(now-tStart)/1000;
+  if(state.mode==='idle'){drawIdle(t);return;}
+  let lms=[];
+  if(state.mode==='live'){
+    if(video.readyState>=2){
+      resizeCanvas(video.videoWidth,video.videoHeight);
+      c.save();c.translate(W,0);c.scale(-1,1);c.drawImage(video,0,0,W,H);c.restore();
+      if(landmarker&&video.currentTime!==state.lastVideoT){
+        state.lastVideoT=video.currentTime;
+        try{const r=landmarker.detectForVideo(video,performance.now());lms=(r&&r.faceLandmarks)||[];state.lastLms=lms;}catch(e){console.warn(e);}
+      }else lms=state.lastLms||[];
+    }
+  }else if(state.mode==='demo'){
+    resizeCanvas(1280,720);
+    const lm=mockLandmarks(t);lms=[lm];
+    const tmp=buildFace(lm,state.prev[0]);drawMockScene(t,tmp);
+  }
+  const faces=[];
+  lms.forEach((lm,i)=>{faces.push(buildFace(lm,state.prev[i]));});
+  state.prev=faces;state.faces=faces;
+  if(faces.length){state.noFaceSince=now;}
+  /* 그리기 */
+  faces.forEach((f,i)=>{
+    const wasMo=f;
+    withFace(f,()=>{c.save();try{state.job.draw(f,t);}catch(e){console.error(e);}c.restore();});
+    drawStickerLayer(f,t);
+    spawnFx(f,dt);
+    if(state.mesh)drawPrinciple(f,lms[i]);
+  });
+  updateDrawParticles(dt);
+  if(!faces.length&&state.mode==='live')drawGuide(t);
+  drawNameplate();
+  /* UI */
+  const hint=$('#hint');hint.classList.toggle('show',state.mode==='live'&&!faces.length&&now-state.noFaceSince>600);
+  if(state.auto){state.autoT+=dt;if(state.autoT>5){state.autoT=0;nextJob(1);}}
+  if(now-lastUi>160){lastUi=now;updatePipeline(faces);}
+}
+function drawIdle(t){
+  resizeCanvas(1280,720);
+  const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#10173f');g.addColorStop(1,'#080c26');c.fillStyle=g;c.fillRect(0,0,W,H);
+  for(let i=0;i<30;i++){const x=(i*97%W),y=(i*53%H);sparkle(x,y,3+(i%4),'#8fb8ff',.25+.25*Math.sin(t*2+i));}
+}
+function updatePipeline(faces){
+  const f=faces[0],s1=$('#st1'),s2=$('#st2'),s3=$('#st3');
+  const ok=!!f&&state.mode!=='idle';
+  s1.classList.toggle('on',ok);s2.classList.toggle('on',ok);s3.classList.toggle('on',state.mode!=='idle'&&ok);
+  if(state.mode==='idle'){$('#v1').textContent=$('#v2').textContent=$('#v3').textContent='대기 중';return;}
+  if(!f){$('#v1').textContent='얼굴을 찾는 중…';$('#v2').textContent='대기 중';$('#v3').textContent='FPS '+Math.round(state.fps);return;}
+  $('#v1').textContent=(state.mode==='demo'?'데모 얼굴':'얼굴 랜드마크 '+f.n+'점')+(faces.length>1?' · '+faces.length+'명':'');
+  $('#v2').textContent='각도 '+(f.ang*180/Math.PI).toFixed(1)+'° · 크기 '+Math.round(f.d)+'px';
+  $('#v3').textContent=state.job.name+' 합성 · '+Math.round(state.fps)+' FPS';
+}
+
+/* ================= 카메라·모델 시작 ================= */
+const statusEl=$('#status');
+function setStatus(html,err){statusEl.className='status'+(err?' err':'');statusEl.innerHTML=html;}
+async function importMP(){
+  let lastErr;
+  for(let i=0;i<MP_BUNDLES.length;i++){
+    try{const mod=await import(MP_BUNDLES[i]);return {mod,wasm:MP_WASM[i]};}catch(e){lastErr=e;console.warn('MediaPipe 로드 실패',MP_BUNDLES[i],e);}
+  }
+  throw lastErr||new Error('MediaPipe 로드 실패');
+}
+async function startLive(){
+  $('#btnStart').disabled=true;$('#btnDemo').style.display='none';
+  try{
+    setStatus('<span class="spinner"></span>카메라에 연결하는 중… (허용 팝업이 뜨면 \'허용\'을 눌러주세요)');
+    const stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},facingMode:'user'},audio:false});
+    video.srcObject=stream;await video.play();
+    setStatus('<span class="spinner"></span>AI 얼굴 인식 모델을 불러오는 중… (처음에는 10~20초 걸릴 수 있어요)');
+    const {mod,wasm}=await importMP();
+    const fileset=await mod.FilesetResolver.forVisionTasks(wasm);
+    const opts=(delegate)=>({baseOptions:{modelAssetPath:MODEL_URL,delegate},runningMode:'VIDEO',numFaces:2,minFaceDetectionConfidence:.5,minFacePresenceConfidence:.5,minTrackingConfidence:.5});
+    try{landmarker=await mod.FaceLandmarker.createFromOptions(fileset,opts('GPU'));}
+    catch(e){console.warn('GPU 실패, CPU로 재시도',e);landmarker=await mod.FaceLandmarker.createFromOptions(fileset,opts('CPU'));}
+    state.FL=mod.FaceLandmarker;state.du=new mod.DrawingUtils(c);
+    state.mode='live';tStart=performance.now();
+    $('#start').classList.add('hide');$('#liveBadge').classList.add('show');$('#liveText').textContent='LIVE · 카메라';
+    toast('🎉 준비 완료! 직업을 골라보세요');
+  }catch(err){
+    console.error(err);
+    $('#btnStart').disabled=false;$('#btnStart').textContent='🔄 다시 시도하기';$('#btnDemo').style.display='block';
+    let msg='';
+    if(err&&(err.name==='NotAllowedError'||err.name==='SecurityError'))msg='😢 카메라 사용이 허용되지 않았어요.<br>주소창 왼쪽 자물쇠(🔒) → 카메라 → <b>허용</b>으로 바꾼 뒤 다시 시도해 주세요.';
+    else if(err&&(err.name==='NotFoundError'||err.name==='OverconstrainedError'))msg='😢 사용할 수 있는 카메라를 찾지 못했어요.<br>노트북 카메라가 켜져 있는지 확인해 주세요.';
+    else if(err&&err.name==='NotReadableError')msg='😢 다른 프로그램(화상수업 등)이 카메라를 쓰고 있을 수 있어요.<br>그 프로그램을 끄고 다시 시도해 주세요.';
+    else msg='😢 AI 얼굴 인식 도구를 불러오지 못했어요.<br>인터넷 연결이나 학교 네트워크 차단을 확인해 주세요.<br><span style="opacity:.7;font-size:12px">('+(err&&err.message?String(err.message).slice(0,80):'알 수 없는 오류')+')</span>';
+    setStatus(msg,true);
+    if(video.srcObject){video.srcObject.getTracks().forEach(t=>t.stop());video.srcObject=null;}
+  }
+}
+function startDemo(){
+  state.mode='demo';tStart=performance.now();
+  $('#start').classList.add('hide');$('#liveBadge').classList.add('show');$('#liveText').textContent='DEMO · 가상 얼굴';
+  toast('🧑‍🎤 데모 모드예요. 카메라로 시작하려면 새로고침해 주세요');
+}
+
+/* ================= 버튼/키보드 ================= */
+function nextJob(d){
+  const list=JOBS;let i=list.indexOf(state.job);i=(i+d+list.length)%list.length;selectJob(list[i].id);
+  const el=cardsEl.querySelector('.card.sel');if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function snap(){
+  if(state.mode==='idle'){toast('먼저 카메라를 켜 주세요');return;}
+  const fl=$('#flash');fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');
+  try{
+    const a=document.createElement('a');a.href=cv.toDataURL('image/png');
+    a.download='나의_미래직업_'+(state.job.custom?state.custom.name:state.job.name)+'.png';document.body.appendChild(a);a.click();a.remove();
+    toast('📸 사진이 저장됐어요! (다운로드 폴더 확인)');
+  }catch(e){toast('저장에 실패했어요');}
+}
+$('#btnStart').addEventListener('click',startLive);
+$('#btnDemo').addEventListener('click',startDemo);
+$('#btnSnap').addEventListener('click',snap);
+$('#btnRand').addEventListener('click',()=>{const pool=JOBS.filter(j=>!j.custom&&j!==state.job);selectJob(pool[Math.floor(Math.random()*pool.length)].id);});
+$('#btnAuto').addEventListener('click',e=>{state.auto=!state.auto;state.autoT=0;e.currentTarget.classList.toggle('on',state.auto);toast(state.auto?'🔄 5초마다 직업이 바뀌어요':'자동 순환을 껐어요');});
+$('#btnMesh').addEventListener('click',e=>{state.mesh=!state.mesh;e.currentTarget.classList.toggle('on',state.mesh);toast(state.mesh?'🔬 컴퓨터가 보는 얼굴 정보를 보여줘요':'원리 보기를 껐어요');});
+$('#btnSticker').addEventListener('click',e=>{
+  if(state.sticker&&state.stickerOn){state.stickerOn=false;e.currentTarget.classList.remove('on');e.currentTarget.textContent='🖼️ 내 이미지 올리기';toast('이미지를 뺐어요');return;}
+  $('#file').click();
+});
+$('#file').addEventListener('change',e=>{
+  const file=e.target.files&&e.target.files[0];if(!file)return;
+  const img=new Image();img.onload=()=>{state.sticker=img;state.stickerOn=true;const b=$('#btnSticker');b.classList.add('on');b.textContent='🖼️ 이미지 빼기';toast('🖼️ 이미지가 머리 위에 올라갔어요!');};
+  img.onerror=()=>toast('이미지를 열 수 없어요');img.src=URL.createObjectURL(file);e.target.value='';
+});
+document.addEventListener('keydown',e=>{
+  if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;
+  if(e.key==='ArrowRight')nextJob(1);else if(e.key==='ArrowLeft')nextJob(-1);
+  else if(e.key==='s'||e.key==='S')snap();
+  else if(e.key==='r'||e.key==='R')$('#btnRand').click();
+  else if(e.key==='d'||e.key==='D')$('#btnMesh').click();
+  else if(e.key==='a'||e.key==='A')$('#btnAuto').click();
+});
+
+/* 초기화 */
+buildChips();buildCards();renderInfo();
+const qs=new URLSearchParams(location.search);
+if(qs.get('job')){const j=jobById(qs.get('job'));if(j){state.job=j;buildCards();renderInfo();}}
+if(qs.get('mesh')==='1'){state.mesh=true;$('#btnMesh').classList.add('on');}
+if(qs.get('demo')==='1')startDemo();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
